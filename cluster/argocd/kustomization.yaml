@@ -1,0 +1,24 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: argocd
+resources:
+  - https://raw.githubusercontent.com/argoproj/argo-cd/v3.5.13/manifests/install.yaml
+  - service.yaml
+patches:
+  - patch: |
+      apiVersion: v1
+      kind: ConfigMap
+      metadata: { name: argocd-cmd-params-cm }
+      data:
+        server.insecure: "true" # Codespaces adds HTTPS in front
+  - patch: |
+      apiVersion: v1
+      kind: ConfigMap
+      metadata: { name: argocd-cm }
+      data:
+        timeout.reconciliation: 30s # check Git often, so students wait less
+        timeout.reconciliation.jitter: 0s
+  # Not used in this lab; switched off to save memory
+  - target: { kind: Deployment, name: "argocd-(dex-server|notifications-controller|applicationset-controller)" }
+    patch: |
+      - { op: add, path: /spec/replicas, value: 0 }

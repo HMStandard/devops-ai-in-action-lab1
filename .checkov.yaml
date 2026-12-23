@@ -1,0 +1,15 @@
+# Security rules for this lab. Every skipped rule needs a reason.
+directory: ["."]
+framework: ["terraform", "dockerfile", "kubernetes"]
+skip-path: [".devcontainer", "cluster", "gitops", "solutions", "infra/.terraform"]
+compact: true
+quiet: true
+skip-check:
+  - CKV_AWS_18   # S3 access logs: needs a second bucket, not useful in a sandbox
+  - CKV_AWS_144  # Copying S3 to a second region: doubles the cost, no need here
+  - CKV_AWS_145  # Own KMS key for S3: AES256 encryption is already on
+  - CKV_AWS_136  # Own KMS key for ECR: AES256 encryption is on by default
+  - CKV2_AWS_62  # S3 event notifications: nothing listens to them
+  - CKV_K8S_15   # Always pull the image: ours is loaded into the cluster, not pulled
+  - CKV_K8S_43   # Image digest: same reason, there is no registry to pull from
+  - CKV_K8S_35   # Secrets as files: the only secret here is the fake sandbox login

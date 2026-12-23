@@ -1,0 +1,27 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: order-api-dashboard
+  namespace: monitoring
+  labels:
+    grafana_dashboard: "1"
+data:
+  order-api.json: |
+    {
+      "uid": "order-api", "title": "Order API", "refresh": "10s", "schemaVersion": 39,
+      "time": { "from": "now-15m", "to": "now" },
+      "panels": [
+        { "id": 1, "type": "stat", "title": "Orders accepted (since pods started)", "gridPos": { "h": 6, "w": 8, "x": 0, "y": 0 },
+          "targets": [{ "refId": "A", "expr": "sum(orders_created_total)" }] },
+        { "id": 2, "type": "stat", "title": "Healthy pods", "gridPos": { "h": 6, "w": 8, "x": 8, "y": 0 },
+          "targets": [{ "refId": "A", "expr": "sum(up{job=\"order-api\"})" }] },
+        { "id": 3, "type": "stat", "title": "95th percentile latency", "gridPos": { "h": 6, "w": 8, "x": 16, "y": 0 },
+          "fieldConfig": { "defaults": { "unit": "s", "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "red", "value": 0.5 }] } }, "overrides": [] },
+          "targets": [{ "refId": "A", "expr": "histogram_quantile(0.95, sum(rate(order_processing_seconds_bucket[2m])) by (le))" }] },
+        { "id": 4, "type": "timeseries", "title": "Orders per second, by item", "gridPos": { "h": 9, "w": 12, "x": 0, "y": 6 },
+          "targets": [{ "refId": "A", "expr": "sum(rate(orders_created_total[1m])) by (item)", "legendFormat": "{{item}}" }] },
+        { "id": 5, "type": "timeseries", "title": "95th percentile latency over time", "gridPos": { "h": 9, "w": 12, "x": 12, "y": 6 },
+          "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] },
+          "targets": [{ "refId": "A", "expr": "histogram_quantile(0.95, sum(rate(order_processing_seconds_bucket[2m])) by (le))", "legendFormat": "p95" }] }
+      ]
+    }
