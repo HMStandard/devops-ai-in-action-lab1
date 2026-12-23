@@ -92,7 +92,7 @@ def collect():
     queue = "http://localhost:4566/123456789012/appointment-reminders"
     jobs = {
         "s3": lambda: aws("s3", "list_buckets",
-                          lambda r: any("bh-patient-documents" in b["Name"] for b in r["Buckets"])),
+                          lambda r: any("rgh-patient-documents" in b["Name"] for b in r["Buckets"])),
         "queue": lambda: aws("sqs", "get_queue_attributes",
                              lambda r: int(r["Attributes"]["ApproximateNumberOfMessages"]),
                              QueueUrl=queue, AttributeNames=["ApproximateNumberOfMessages"]),

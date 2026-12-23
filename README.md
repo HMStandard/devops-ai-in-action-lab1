@@ -1,8 +1,8 @@
-# BH: your first week in hospital IT
+# Rite Group Hospital (RGH): your first week in hospital IT
 
-![The BH hospital in the lab guide: monitoring, release control, patient records, two booking desks and the AWS cloud services](docs/images/hospital.svg)
+![Rite Group Hospital in the lab guide: monitoring, release control, patient records, two booking desks and the AWS cloud services](docs/images/hospital.svg)
 
-**Patients at BH still book by phone, and many give up while they wait. You have just joined the IT team, and online booking must go live this week.**
+**Patients at Rite Group Hospital (RGH) still book by phone, and many give up while they wait. You have just joined the IT team, and online booking must go live this week.**
 
 This is Lab 1 of **DevOps + AI in Action** by **TrainingRite**. You take a real appointment booking app from code to live service, protect it, and rescue it when a release goes wrong. The hospital picture in the guide shows your real lab: when you build something, it appears. When something breaks, you see that too.
 
@@ -11,7 +11,7 @@ This is Lab 1 of **DevOps + AI in Action** by **TrainingRite**. You take a real 
 - **No AWS account and no bank card.** The lab has its own practice version of AWS.
 - **Time:** about 3 to 4 hours. You can stop and continue on another day.
 
-> BH is not a real hospital, and every patient is invented. The patient records system in this lab is a practice system in the style of the FHIR standard. It is not connected to Oracle Health (Cerner), Epic or any other vendor. Never put real patient data in this lab.
+> Rite Group Hospital is not a real hospital, and every patient is invented. The patient records system in this lab is a practice system in the style of the FHIR standard. It is not connected to Oracle Health (Cerner), Epic or any other vendor. Never put real patient data in this lab.
 
 ---
 
@@ -45,7 +45,7 @@ A new browser tab opens, and a computer is built for you. **The first time takes
 
 It may already have opened by itself in a new browser tab. That is fine too.
 
-You should see the BH hospital. The guide leads you from here, one step at a time.
+You should see Rite Group Hospital. The guide leads you from here, one step at a time.
 
 > **Tip:** put the guide in its own window, next to the lab. Then you can watch the hospital while you type.
 

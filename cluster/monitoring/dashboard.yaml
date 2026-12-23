@@ -8,7 +8,7 @@ metadata:
 data:
   appointment-api.json: |
     {
-      "uid": "appointment-api", "title": "BH appointment booking", "refresh": "10s", "schemaVersion": 39,
+      "uid": "appointment-api", "title": "RGH appointment booking", "refresh": "10s", "schemaVersion": 39,
       "time": { "from": "now-15m", "to": "now" },
       "panels": [
         { "id": 1, "type": "stat", "title": "Appointments booked (since pods started)", "gridPos": { "h": 6, "w": 8, "x": 0, "y": 0 },

@@ -21,10 +21,10 @@ const person = (x, y, c) => `<circle cx="${x}" cy="${y}" r="7" fill="#c98a5e"/><
 const desk = (id, x) => `<g id="${id}" class="thing off">${person(x + 38, 218, "#0b6e78")}<rect x="${x + 16}" y="240" width="72" height="22" fill="#b98a5a"/><rect class="screen" x="${x + 58}" y="219" width="27" height="19" rx="2" fill="#0b6e78"/><rect class="detail" x="${x + 69}" y="238" width="5" height="3" fill="#16323a"/>${person(x + 112, 226, "#e39b1c")}</g>`;
 const row = (y, label, tech) => `<rect x="596" y="${y}" width="190" height="52" rx="8" fill="#fff" stroke="#b7c9dd" stroke-width="2"/><text x="650" y="${y + 23}" font-size="15" font-weight="bold" fill="#16323a">${label}</text><text x="650" y="${y + 41}" font-size="13" fill="#4c666b">${tech}</text>`;
 
-$("#town").innerHTML = `<svg viewBox="0 0 800 292" preserveAspectRatio="xMidYMax meet" font-family="Segoe UI, system-ui, sans-serif" role="img" aria-label="BH hospital, showing the live state of your lab">
+$("#town").innerHTML = `<svg viewBox="0 0 800 292" preserveAspectRatio="xMidYMax meet" font-family="Segoe UI, system-ui, sans-serif" role="img" aria-label="Rite Group Hospital (RGH), showing the live state of your lab">
   <path d="M0 270h800v22H0z" fill="#a9c9a4"/>
   <rect x="22" y="46" width="506" height="226" fill="#d5e6e6" stroke="#5f8f93" stroke-width="3"/>
-  <rect x="190" y="4" width="170" height="42" rx="4" fill="#0b6e78"/><path d="M212 14h8v8h8v8h-8v8h-8v-8h-8v-8h8z" fill="#fff"/><text x="292" y="33" font-size="22" font-weight="bold" fill="#fff" text-anchor="middle">BH</text>
+  <rect x="112" y="4" width="326" height="42" rx="4" fill="#0b6e78"/><path d="M136 14h8v8h8v8h-8v8h-8v-8h-8v-8h8z" fill="#fff"/><text x="292" y="32" font-size="20" font-weight="bold" fill="#fff" text-anchor="middle">Rite Group Hospital (RGH)</text>
   ${room(32, 54, "Monitoring", "Grafana")}${room(196, 54, "Release control", "Argo CD")}${room(360, 54, "Patient records", "EHR system")}
   ${room(32, 163, "Booking desk 1", "Your app, copy 1")}${room(196, 163, "Booking desk 2", "Your app, copy 2")}${room(360, 163, "Way out", "Outgoing network")}
 
@@ -108,7 +108,7 @@ const PICTURES = {
   blueprint: ["A text file describes the cloud services, and Terraform creates them", "#dbe7f5", `${page(48, 44, ["documents", "reminders", "app packages"])}${T(123, 200, "What you want")}${arrow(212, 100, 300, 100)}<path d="M326 140V70l32 18v70zM364 92l32 18v36l-32-18zM402 70l32-18v36l-32 18z" fill="#6a4c93"/>${T(380, 200, "Terraform")}${arrow(452, 100, 532, 100)}<path d="M560 52h18l5 7h25v32h-48z" fill="#e39b1c"/><rect x="636" y="56" width="50" height="35" rx="3" fill="#0b6e78"/><path d="M636 59l25 18 25-18" fill="none" stroke="#fff" stroke-width="3"/><path d="M598 118l26-10 26 10v28l-26 12-26-12z" fill="#5b7fa8"/>${T(624, 200, "What you get")}`],
   box: ["The app and everything it needs go into one package, which is then scanned", "#f7ede4", `${site(36, 74)}${T(91, 200, "Your app")}${arrow(158, 112, 214, 112)}<rect x="236" y="52" width="180" height="120" rx="6" fill="#5b7fa8" stroke="#2d4a6b" stroke-width="4"/><g fill="#eaf2fb"><rect x="250" y="66" width="152" height="26" rx="4"/><rect x="250" y="99" width="152" height="26" rx="4"/><rect x="250" y="132" width="152" height="26" rx="4"/></g>${T(326, 84, "Your program", 15)}${T(326, 117, "Its libraries", 15)}${T(326, 150, "Python", 15)}${T(326, 200, "One package")}${arrow(430, 112, 490, 112)}<circle cx="548" cy="106" r="34" fill="none" stroke="#16323a" stroke-width="8"/><path d="M573 131l26 28" stroke="#16323a" stroke-width="11" stroke-linecap="round"/>${T(556, 200, "Security scan")}${mark(668, 110, true, "OK")}`],
   loop: ["Git says two copies. Argo CD compares and starts the missing one", "#e8f3f3", `${page(44, 48, ["booking app", "copies: 2", "version: 1.0"])}${T(119, 200, "The plan, in Git")}${arrow(206, 104, 280, 104)}${T(242, 86, "reads", 15)}<circle cx="344" cy="104" r="36" fill="none" stroke="#d9623b" stroke-width="12" stroke-dasharray="170 56"/><path d="M382 74l4 32-31-6z" fill="#d9623b"/>${T(344, 200, "Argo CD compares")}${arrow(408, 104, 482, 104)}${T(444, 86, "repairs", 15)}${site(502, 66, 96)}<rect x="616" y="66" width="96" height="76" rx="6" fill="none" stroke="#16323a" stroke-width="3" stroke-dasharray="7 6"/>${T(664, 111, "missing", 15)}${T(607, 200, "The real system")}`],
-  gate: ["Changes coming in are checked. Data going out is not", "#f7e4e0", `${small("security", 30, 56, 96)}<path d="M150 168V72h14v96z" fill="#1f6b48"/>${T(100, 200, "Changes in: checked", 17, "#1f6b48")}${arrow(174, 116, 238, 116)}<rect x="258" y="52" width="224" height="120" fill="#fff" stroke="#5f8f93" stroke-width="4"/>${site(274, 80, 84)}${files(384, 72)}${T(370, 200, "BH")}${arrow(492, 116, 610, 116, "#a62f22")}<path d="M632 120q0-28 26-28 8-18 28-12 18 4 16 22 16 4 12 20-2 12-18 12h-50q-14 0-14-14z" fill="#8b98a3"/>${T(640, 200, "Data out: open", 17, "#a62f22")}${T(668, 64, "Internet", 15)}`],
+  gate: ["Changes coming in are checked. Data going out is not", "#f7e4e0", `${small("security", 30, 56, 96)}<path d="M150 168V72h14v96z" fill="#1f6b48"/>${T(100, 200, "Changes in: checked", 17, "#1f6b48")}${arrow(174, 116, 238, 116)}<rect x="258" y="52" width="224" height="120" fill="#fff" stroke="#5f8f93" stroke-width="4"/>${site(274, 80, 84)}${files(384, 72)}${T(370, 200, "RGH")}${arrow(492, 116, 610, 116, "#a62f22")}<path d="M632 120q0-28 26-28 8-18 28-12 18 4 16 22 16 4 12 20-2 12-18 12h-50q-14 0-14-14z" fill="#8b98a3"/>${T(640, 200, "Data out: open", 17, "#a62f22")}${T(668, 64, "Internet", 15)}`],
   graph: ["Waiting time rises after a release, crosses the limit, and falls after a rollback", "#e8f3f3", `<path d="M60 30v142h440" stroke="#16323a" stroke-width="4" fill="none"/><path d="M60 104h440" stroke="#a62f22" stroke-width="3" stroke-dasharray="9 7"/>${T(142, 96, "Limit: 0.5 seconds", 15, "#a62f22")}<path d="M62 158q80-6 130-6t70-60 60-44 70 0" stroke="#a62f22" stroke-width="6" fill="none"/><path d="M392 48q34 2 46 60t54 46" stroke="#1f6b48" stroke-width="6" fill="none"/>${T(214, 200, "New release")}${T(436, 200, "Roll back")}<circle cx="392" cy="48" r="9" fill="#16323a"/>${small("oncall", 556, 44, 124)}${T(618, 200, "The alert calls you")}`],
 };
 const picture = (key) => {
@@ -117,7 +117,7 @@ const picture = (key) => {
 };
 
 // ---------- The student's place in the guide ----------
-const KEY = "bh-lab1";
+const KEY = "rgh-lab1";
 let me = { chapter: 0, step: {}, done: {}, guess: {}, name: "" };
 try { me = { ...me, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch { /* start fresh */ }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(me)); } catch { /* private window */ } };
@@ -180,7 +180,7 @@ function drawFestival(focus) {
   $("#page").innerHTML = `<h1>${EPILOGUE.title}</h1><div class="tale">${EPILOGUE.tale}</div>` + (missing.length
     ? `<p class="win">Almost there. Pass the check in chapter ${missing.join(", ")} to receive your certificate.</p><div class="row"><button class="go" data-go="${missing[0]}">Go to chapter ${missing[0]}</button></div>`
     : `<h2>Your certificate</h2><label>Your name<input id="name" maxlength="60" autocomplete="name"></label>
-      <div class="cert"><p>TrainingRite · DevOps + AI in Action · Lab 1</p><div class="name" id="certName"></div><p>took the BH appointment system from code to live service, and can now:</p><p>${EPILOGUE.learned.join("<br>")}</p><p id="certDate"></p></div>
+      <div class="cert"><p>TrainingRite · DevOps + AI in Action · Lab 1</p><div class="name" id="certName"></div><p>took the Rite Group Hospital (RGH) appointment system from code to live service, and can now:</p><p>${EPILOGUE.learned.join("<br>")}</p><p id="certDate"></p></div>
       <div class="row"><button class="go" data-print>Print or save as PDF</button></div>`);
   if (!missing.length) {
     const input = $("#name"), name = () => { $("#certName").textContent = me.name || "Your name"; };

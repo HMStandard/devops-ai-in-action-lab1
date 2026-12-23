@@ -1,4 +1,4 @@
-"""Online appointment booking for BH.
+"""Online appointment booking for Rite Group Hospital (RGH).
 
 Patients and time slots live in the hospital's records system (the EHR). This
 service checks each request, books the slot there and queues a reminder.

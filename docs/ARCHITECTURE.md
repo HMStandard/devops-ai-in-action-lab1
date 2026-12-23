@@ -1,6 +1,6 @@
 # System map: what connects to what, and why
 
-![System map of the BH booking system](images/architecture.svg)
+![System map of the RGH booking system](images/architecture.svg)
 
 An arrow points from the part that starts the conversation to the part that answers. Teal, 1 to 4: a patient books. Orange, 5 to 10: you build and release. Purple dashes, 11 and 12: the system is watched. Everything here runs in your Codespace, except the web browser, GitHub and GitHub Actions. This is the finished lab: some parts do not exist until you build them, and the Chapter column shows where.
 

@@ -4,7 +4,7 @@ The same lab as the lab guide, in short form: for teachers, for revision, or if 
 
 | Step | You will | Tools |
 |---|---|---|
-| 1 | Open the lab and review the code with AI | Git, Codespaces, Copilot |
+| 1 | Open the lab and review the code with AI | Git, Codespaces, AI chat |
 | 2 | Create cloud resources from code | AWS, Terraform, Checkov |
 | 3 | Build and scan a container | Docker, Trivy |
 | 4 | Deploy from Git and watch it repair itself | Kubernetes, Argo CD |
@@ -222,7 +222,7 @@ git add k8s && git commit -m "Add latency alert" && git push
 make traffic
 ```
 
-Run `make urls` and open **Grafana**. The BH dashboard shows bookings per second and waiting time.
+Run `make urls` and open **Grafana**. The RGH dashboard shows bookings per second and waiting time.
 
 ### Cause the incident
 

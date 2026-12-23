@@ -3,11 +3,11 @@
 // who:   "desk" | "director" | "security" | "oncall"
 const CHAPTERS = [
   {
-    title: "Your first day at BH",
+    title: "Your first day at Rite Group Hospital",
     short: "Start",
     who: "director",
     says: "Welcome to the IT team. Patients still book by phone, and many give up while they wait. Online booking must go live this week, and you are going to take it there.",
-    tale: `<p>BH is a practice hospital. Its patients are invented, but the tools and the work are the same as in a real one.</p>
+    tale: `<p>Rite Group Hospital, or <b>RGH</b>, is a practice hospital. Its patients are invented, but the tools and the work are the same as in a real one.</p>
       <p>Three systems matter to you:</p>
       <ul><li><b>The booking website.</b> Patients choose a doctor and a time. This is the app <b>you</b> look after.</li>
       <li><b>The patient records system</b>, called an <b>EHR</b> (electronic health record). It holds the patients and the doctors’ free times.</li>
@@ -20,7 +20,7 @@ const CHAPTERS = [
       { t: "Find your terminal", where: "terminal", do: "In the browser tab with your files, look at the bottom of the window. The box with a blinking cursor is the <b>terminal</b>. You type a command there and press <kbd>Enter</kbd>. Cannot see it? Press <kbd>Ctrl</kbd> + <kbd>`</kbd> (the key above Tab).", see: "A line that ends with <code>$</code>. It means “ready for your command”." },
       { t: "Wait until the hospital systems are running", where: "terminal", do: "Click <b>Copy</b>, click inside the terminal, paste with <kbd>Ctrl</kbd> + <kbd>V</kbd> (<kbd>Cmd</kbd> + <kbd>V</kbd> on a Mac) and press <kbd>Enter</kbd>. If the browser asks to allow pasting, choose <b>Allow</b>.", cmd: "make wait", see: "Progress lines, then <code>The lab is ready.</code> The first time takes 5 to 6 minutes. Watch the upper floor of the hospital come to life." },
       { t: "Look inside the patient records system", where: "browser", link: "ehr", do: "This page lists the questions that other programs may ask the EHR. First sign in: click <b>Authorize</b>, type <code>practice-token</code>, click <b>Authorize</b> again, then <b>Close</b>. Now click <b>GET /Patient</b>, then <b>Try it out</b>, then <b>Execute</b>.", see: "Under “Response body”, a list of invented patients such as Aisha Sample. This format is FHIR." },
-      { t: "Open your AI assistant", where: "ai", do: "Go back to the tab with your files. Click the <b>chat icon</b> at the top to open Copilot Chat, and sign in if it asks. AI is fast and helpful, and sometimes wrong while sounding sure. In a hospital, you always check it.", see: "A chat box where you can type. No Copilot? Any AI chat works: paste your question and the file into it. Never paste real patient data into an AI chat." },
+      { t: "Open your AI assistant", where: "ai", do: "Go back to the tab with your files. Click the <b>chat icon</b> at the top to open the AI chat, and sign in if it asks. AI is fast and helpful, and sometimes wrong while sounding sure. In a hospital, you always check it.", see: "A chat box where you can type. No chat icon? Any AI chat works: paste your question and the file into it. Never paste real patient data into an AI chat." },
     ],
   },
   {

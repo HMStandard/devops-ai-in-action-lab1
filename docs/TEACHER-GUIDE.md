@@ -24,14 +24,14 @@ The lab guide (`guide/`) reads the real state of the lab every few seconds. **Ch
    - If it turns red **during** a class, check that the weakness does not matter for a practice lab, then have students add its code (for example `CVE-2026-12345`) on a new line in `.trivyignore`, and commit it. The checks, `make release` and GitHub Actions all respect that file.
 2. Check that the repository is a **template** (Settings → General → Template repository) and that students can see it.
 3. Ask students to create their GitHub accounts in advance.
-4. Ask them to open the lab at the start of the session. The first start takes about 10 minutes, so use that time to introduce BH and its three systems.
+4. Ask them to open the lab at the start of the session. The first start takes about 10 minutes, so use that time to introduce Rite Group Hospital (RGH) and its three systems.
 
 ## Things to know
 
 - **Students must use “Use this template”, not “Fork”.** GitHub switches Actions off in new forks, so chapter 5 would not work.
 - **Prebuilds do not help here.** They belong to one repository, and every student has their own copy. A prebuild also cannot contain the running cluster, because GitHub only includes the early setup commands.
 - **Cost.** GitHub's free personal plan includes 120 core-hours and 15 GB-months of storage a month. The lab uses a 2-core machine, so that is 60 hours. Remind students to stop their lab, and to delete it at the end. Free use does not apply to codespaces paid for by an organization.
-- **Copilot Free has a monthly limit.** If a student reaches it, any other AI chat works. The `solutions/` folder has an answer for every AI task.
+- **The free AI chat in Codespaces has a monthly limit.** If a student reaches it, any other AI chat works. The `solutions/` folder has an answer for every AI task.
 - **Invented patients only.** Tell students never to type real patient details into the lab or into an AI chat. The lab shows good habits, but it is not a HIPAA-compliant system.
 - **AI answers differ.** That is part of the lesson. The checks accept any correct solution, not one exact text.
 - **Real AWS.** `infra/` can also target a real account with `terraform apply -var use_sandbox=false`. That costs money and needs real credentials. Do not use it with a class without budgets and clean-up in place.

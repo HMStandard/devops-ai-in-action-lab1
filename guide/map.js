@@ -17,7 +17,7 @@ const CONNECTIONS = [
   ["watch", "Grafana → Prometheus", "Grafana asks Prometheus for the numbers and draws them as graphs."],
 ];
 
-// name, what it is, why BH needs it, what goes wrong without it, chapter
+// name, what it is, why RGH needs it, what goes wrong without it, chapter
 const RESOURCES = [
   ["For the patients", [
     ["Booking app", "The website and its program. Two copies run at the same time.", "Patients can book at any hour, without a phone call. With two copies, booking still works if one stops.", "Patients wait on the phone, and many give up.", "1, 4"],
@@ -54,7 +54,7 @@ function architecture() {
   const group = (x, y, w, h, title, fill, line) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="${fill}" stroke="${line}" stroke-width="2.5"/><text x="${x + 16}" y="${y + 27}" font-size="17" font-weight="bold" fill="#16323a">${title}</text>`;
   const link = (n, d, x, y) => { const k = CONNECTIONS[n - 1][0]; return `${d.split(/(?=M)/).map((part) => `<path d="${part}" fill="none" stroke="${COLORS[k]}" stroke-width="3.5" ${k === "watch" ? 'stroke-dasharray="8 5"' : ""} marker-end="url(#a-${k})"/>`).join("")}<circle cx="${x}" cy="${y}" r="13" fill="${COLORS[k]}"/><text x="${x}" y="${y + 5}" font-size="14" font-weight="bold" text-anchor="middle" fill="#fff">${n}</text>`; };
   const c = COLORS;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 690" ${font} role="img" aria-label="System map of the BH booking system. The numbered connections are explained in the list below.">
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 690" ${font} role="img" aria-label="System map of the RGH booking system. The numbered connections are explained in the list below.">
   <defs>${Object.entries(c).map(([k, v]) => `<marker id="a-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0l10 5-10 5z" fill="${v}"/></marker>`).join("")}</defs>
   <rect width="1040" height="690" rx="14" fill="#fbfdfd"/>
   ${group(226, 30, 494, 426, "Kubernetes: runs the apps", "#e8f3f3", "#5f8f93")}

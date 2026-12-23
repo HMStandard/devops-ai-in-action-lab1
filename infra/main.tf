@@ -4,7 +4,7 @@ resource "random_id" "suffix" {
 
 # 1. Private, encrypted, versioned S3 bucket for patient documents
 resource "aws_s3_bucket" "documents" {
-  bucket        = "bh-patient-documents-${random_id.suffix.hex}"
+  bucket        = "rgh-patient-documents-${random_id.suffix.hex}"
   force_destroy = true
 }
 

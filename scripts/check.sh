@@ -36,7 +36,7 @@ case "${1:-}" in
    t "All unit tests pass" "run: python -m pytest app" python -m pytest -q app
    t "A test covers times that have already passed" "add the test from AI Checkpoint 1 to app/test_main.py" past_slot_test ;;
 2) t "Security scan of the code passes" "run: make scan-code" bash scripts/scan-code.sh
-   t "S3 bucket exists" "run terraform apply in infra/" sh_ "awslocal s3 ls | grep -q bh-patient-documents"
+   t "S3 bucket exists" "run terraform apply in infra/" sh_ "awslocal s3 ls | grep -q rgh-patient-documents"
    t "S3 bucket blocks public access" "run terraform apply in infra/" \
      sh_ 'awslocal s3api get-public-access-block --bucket "$(terraform -chdir=infra output -raw s3_bucket_name)" | jq -e ".PublicAccessBlockConfiguration.BlockPublicPolicy"'
    t "SQS queue exists" "run terraform apply in infra/" awslocal sqs get-queue-url --queue-name appointment-reminders
