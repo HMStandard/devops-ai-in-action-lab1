@@ -1,0 +1,20 @@
+grafana:
+  adminPassword: devops-lab
+  service: { type: NodePort, nodePort: 30300 }
+  defaultDashboardsEnabled: true
+prometheus:
+  service: { type: NodePort, nodePort: 30900 }
+  prometheusSpec:
+    retention: 1d
+    scrapeInterval: 30s
+    evaluationInterval: 15s
+    serviceMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    resources: { requests: { memory: 300Mi } }
+# Not needed (or not reachable) in a one-node lab cluster
+alertmanager: { enabled: false }
+nodeExporter: { enabled: false }
+kubeControllerManager: { enabled: false }
+kubeScheduler: { enabled: false }
+kubeProxy: { enabled: false }
+kubeEtcd: { enabled: false }

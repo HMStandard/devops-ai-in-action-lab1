@@ -1,0 +1,75 @@
+# Cloudhaven: a DevOps story
+
+![The town of Cloudhaven at night: two lantern shops, a warehouse, a harbour, a lighthouse and a small robot](docs/images/town.svg)
+
+**It is midnight. Tomorrow is the Lantern Festival. The town has no shops yet, and you are its new engineer.**
+
+This is Lab 1 of **DevOps + AI in Action** by **TrainingRite**. You learn by saving a town. The town in the story is your real lab: when you build something, it appears in the picture. When you break something, you see that too.
+
+- **Nothing to install.** Everything runs in your browser.
+- **No experience needed.** You take one small step at a time.
+- **No AWS account and no bank card.** The lab has its own practice version of AWS.
+- **Time:** about 3 to 4 hours. You can stop and continue on another day.
+
+---
+
+## Open the lab
+
+You do steps 1 to 3 only once.
+
+**1. Get a free GitHub account.**
+Go to [github.com/signup](https://github.com/signup). If you already have one, sign in. Use a computer with Chrome, Edge or Firefox, not a phone.
+
+**2. Make your own copy of this lab.**
+At the top of this page, click the green button **Use this template**, then **Create a new repository**.
+
+- **Repository name:** type `devops-lab1`
+- **Public or Private:** choose **Public**
+- Click **Create repository**
+
+**3. Start your lab computer.**
+You are now on the page of *your* copy. Check that your own name is at the top. Then:
+
+- Click the green **Code** button
+- Click the **Codespaces** tab
+- Click **Create codespace on main**
+
+A new browser tab opens, and a computer is built for you. This takes several minutes the first time. You can make a cup of tea.
+
+**4. Open the storybook.**
+- Click the **Ports** tab at the bottom of the window
+- Find **Storybook (start here)**
+- Move your mouse over its address and click the small **globe** (Open in Browser)
+
+It may already have opened by itself in a new browser tab. That is fine too.
+
+You should see a town at night. The story takes over from here. Enjoy it!
+
+> **Tip:** put the storybook in its own window, next to the lab. Then you can watch the town while you type.
+
+---
+
+## Stop, and come back later
+
+**To stop:** go to [github.com/codespaces](https://github.com/codespaces), click the **three dots** next to your lab, then **Stop codespace**. If you forget, it stops by itself after about 30 minutes without activity.
+
+**To continue:** go to the same page and click your lab. Type `make wait` in the terminal and wait until it says `The lab is ready`. Then open the storybook from the **Ports** tab again. Your work is still there.
+
+**When you finish the course:** use the same three dots to **delete** the codespace, so it stops using your free storage. Your code stays safe on GitHub.
+
+**Is it free?** GitHub gives every personal account [120 core-hours and 15 GB-months of storage](https://docs.github.com/en/billing/concepts/product-billing/github-codespaces) a month for free. This lab uses 2 cores, so that is 60 hours. Always stop your lab when you take a break.
+
+## Help!
+
+| What you see | What to do |
+|---|---|
+| A page does not open, or something looks broken | Type `make up` in the terminal. It repairs the lab and does not delete your work |
+| `make: *** No rule to make target` | You are in the wrong folder. Type `cd ..` and try again |
+| The town picture does not change, or “lost touch” | Wait 10 seconds, then reload the storybook page |
+| Argo CD shows the old version | Check that you typed `git push`, then wait one minute |
+| The shops do not open (`ImagePullBackOff`) | Do “Carry the box into town” in chapter 3 again |
+| Terraform is lost after a break | Type `make up`, which rebuilds it for you. If it cannot, type `cd infra`, then `terraform apply`, then `cd ..` |
+| You are stuck in a chapter | Look in the `solutions` folder, or ask Pip |
+| You want to start again | Type `make reset`, then start from chapter 2 |
+
+Prefer plain steps without the story? See the [quick reference](docs/QUICK-REFERENCE.md). Teachers: see the [teacher guide](docs/TEACHER-GUIDE.md).

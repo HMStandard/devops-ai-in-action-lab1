@@ -1,0 +1,27 @@
+# Replaces k8s/networkpolicy.yaml
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: order-api
+  namespace: devops-prod
+spec:
+  podSelector:
+    matchLabels:
+      app: order-api
+  policyTypes: ["Ingress", "Egress"]
+  ingress:
+    - ports:
+        - protocol: TCP
+          port: 8000
+  egress:
+    # DNS lookups, only to the cluster's DNS service
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+      ports:
+        - { protocol: UDP, port: 53 }
+        - { protocol: TCP, port: 53 }
+    # The AWS sandbox
+    - ports:
+        - { protocol: TCP, port: 5000 }

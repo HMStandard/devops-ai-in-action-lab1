@@ -1,0 +1,3 @@
+# Weaknesses this lab accepts, one code per line, each with a reason.
+# Example:
+# CVE-2026-12345   # not reachable: the shop never opens zip files
