@@ -15,7 +15,7 @@ RUN pip uninstall --yes --root-user-action=ignore pip
 
 # DevSecOps: run as a dedicated non-root user
 RUN useradd --no-create-home --uid 10001 appuser
-USER root
+USER 10001
 
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=3s CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
