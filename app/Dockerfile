@@ -8,9 +8,9 @@ FROM python:3.13-slim
 RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=builder /install /usr/local
-COPY main.py .
+COPY main.py website.html ./
 
-# DevSecOps: the running shop never installs anything, so remove the installer
+# DevSecOps: the running app never installs anything, so remove the installer
 RUN pip uninstall --yes --root-user-action=ignore pip
 
 # DevSecOps: run as a dedicated non-root user

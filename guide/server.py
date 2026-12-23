@@ -1,4 +1,4 @@
-"""The living storybook: serves the guide and tells it what the lab is doing.
+"""The living lab guide: serves the guide and tells it what the lab is doing.
 
 It only reads the lab. The one thing it runs is scripts/check.sh, with a step
 number from 1 to 6. It listens on localhost; Codespaces keeps the port private.
@@ -23,14 +23,14 @@ FILES = {
     "/story.js": ("story.js", "text/javascript; charset=utf-8"),
     "/chapters.js": ("chapters.js", "text/javascript; charset=utf-8"),
 }
-PORTS = {"shop": (8000, "/docs"), "argo": (8080, "/applications/argocd/order-api"),
-         "grafana": (3000, "/d/order-api"), "prometheus": (9090, "/alerts")}
-P95 = "histogram_quantile(0.95, sum(rate(order_processing_seconds_bucket[2m])) by (le))"
+PORTS = {"website": (8000, "/"), "ehr": (8090, "/docs"), "argo": (8080, "/applications/argocd/appointment-api"),
+         "grafana": (3000, "/d/appointment-api"), "prometheus": (9090, "/alerts")}
+P95 = "histogram_quantile(0.95, sum(rate(booking_duration_seconds_bucket[2m])) by (le))"
 
 pool = ThreadPoolExecutor(8)
 check_lock = threading.Lock()
 state_lock = threading.Lock()
-cache = {"at": 0.0, "town": {}}
+cache = {"at": 0.0, "lab": {}}
 
 
 def kubectl(*args):
@@ -71,7 +71,7 @@ def aws(service, call, pick, **kwargs):
 
 
 def image_built():
-    out = subprocess.run(["docker", "image", "inspect", "order-api:v1.0.0"], capture_output=True, timeout=5)
+    out = subprocess.run(["docker", "image", "inspect", "appointment-api:v1.0.0"], capture_output=True, timeout=5)
     return out.returncode == 0
 
 
@@ -87,23 +87,24 @@ def setup_progress():
 
 
 def collect():
-    queue = "http://localhost:4566/123456789012/cloud-orders-queue"
+    queue = "http://localhost:4566/123456789012/appointment-reminders"
     jobs = {
         "s3": lambda: aws("s3", "list_buckets",
-                          lambda r: any("devops-ai-artifacts" in b["Name"] for b in r["Buckets"])),
+                          lambda r: any("bh-patient-documents" in b["Name"] for b in r["Buckets"])),
         "queue": lambda: aws("sqs", "get_queue_attributes",
                              lambda r: int(r["Attributes"]["ApproximateNumberOfMessages"]),
                              QueueUrl=queue, AttributeNames=["ApproximateNumberOfMessages"]),
         "ecr": lambda: aws("ecr", "describe_repositories", lambda r: len(r["repositories"]) > 0),
         "image": image_built,
-        "deploy": lambda: kubectl("-n", "devops-prod", "get", "deployment", "order-api"),
-        "policy": lambda: kubectl("-n", "devops-prod", "get", "networkpolicy", "order-api"),
-        "app": lambda: kubectl("-n", "argocd", "get", "application", "order-api"),
+        "deploy": lambda: kubectl("-n", "hospital", "get", "deployment", "appointment-api"),
+        "policy": lambda: kubectl("-n", "hospital", "get", "networkpolicy", "appointment-api"),
+        "app": lambda: kubectl("-n", "argocd", "get", "application", "appointment-api"),
         "argo": lambda: http_ok("http://localhost:8080/healthz"),
+        "ehr": lambda: http_ok("http://localhost:8090/health"),
         "grafana": lambda: http_ok("http://localhost:3000/api/health"),
         "p95": lambda: prom(P95),
-        "orders": lambda: prom("sum(orders_created_total)"),
-        "alert": lambda: prom('count(ALERTS{alertname="HighOrderLatency",alertstate="firing"})'),
+        "booked": lambda: prom("sum(appointments_booked_total)"),
+        "alert": lambda: prom('count(ALERTS{alertname="SlowBookings",alertstate="firing"})'),
     }
     futures = {name: pool.submit(job) for name, job in jobs.items()}
     raw = {}
@@ -116,32 +117,32 @@ def collect():
     deploy, app, policy = raw["deploy"], raw["app"] or {}, raw["policy"] or {}
     status = app.get("status", {})
     return {
-        "s3": bool(raw["s3"]), "sqs": raw["queue"] is not None, "letters": raw["queue"] or 0,
+        "s3": bool(raw["s3"]), "sqs": raw["queue"] is not None, "reminders": raw["queue"] or 0,
         "ecr": bool(raw["ecr"]), "image": bool(raw["image"]),
         "argo": bool(raw["argo"]), "connected": bool(app),
         "sync": status.get("sync", {}).get("status", ""),
         "health": status.get("health", {}).get("status", ""),
-        "shops": (deploy or {}).get("status", {}).get("readyReplicas", 0) or 0,
+        "desks": (deploy or {}).get("status", {}).get("readyReplicas", 0) or 0,
         "wanted": (deploy or {}).get("spec", {}).get("replicas", 0),
-        "backGateShut": "Egress" in policy.get("spec", {}).get("policyTypes", []),
-        "grafana": bool(raw["grafana"]), "p95": raw["p95"],
-        "orders": int(raw["orders"] or 0), "alert": bool(raw["alert"]),
+        "exitLocked": "Egress" in policy.get("spec", {}).get("policyTypes", []),
+        "ehr": bool(raw["ehr"]), "grafana": bool(raw["grafana"]), "p95": raw["p95"],
+        "booked": int(raw["booked"] or 0), "alert": bool(raw["alert"]),
     }
 
 
 def refresh():
     try:
-        cache["town"] = collect()
+        cache["lab"] = collect()
         cache["at"] = time.time()
     finally:
         state_lock.release()
 
 
 def get_state():
-    """Answer at once with the last known town, and look again in the background."""
+    """Answer at once with the last known state, and look again in the background."""
     if time.time() - cache["at"] > 2 and state_lock.acquire(blocking=False):
         threading.Thread(target=refresh, daemon=True).start()
-    return {**cache["town"], **setup_progress()}
+    return {**cache["lab"], **setup_progress()}
 
 
 def links():
@@ -198,7 +199,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         # Other websites cannot add this header, so they cannot start checks
-        if self.headers.get("X-Storybook") != "1":
+        if self.headers.get("X-Lab-Guide") != "1":
             return self.send(403, {"error": "forbidden"})
         step = self.path.removeprefix("/api/check/")
         if step not in {"1", "2", "3", "4", "5", "6"}:

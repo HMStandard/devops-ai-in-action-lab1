@@ -1,6 +1,6 @@
 # Lab 1 quick reference
 
-The same lab as the storybook, in short form: for teachers, for revision, or if you prefer plain steps.
+The same lab as the lab guide, in short form: for teachers, for revision, or if you prefer plain steps.
 
 | Step | You will | Tools |
 |---|---|---|
@@ -25,6 +25,8 @@ terraform version
 
 You should see one Kubernetes node that is `Ready`, and two containers: the cluster and the AWS sandbox.
 
+The practice patient records system (EHR) is already running. Run `make urls` and open **Patient records** to see its FHIR-style API. The token is `practice-token`.
+
 Read `app/main.py` and `app/Dockerfile`, then run the tests:
 
 ```bash
@@ -33,7 +35,7 @@ python -m pytest app
 
 **AI Checkpoint 1.** Ask:
 
-> Read app/Dockerfile and app/main.py. Explain why `USER 10001` and the multi-stage build reduce the attack surface. Then write a pytest test that sends zero and negative quantities to POST /orders and expects status 400.
+> Read app/Dockerfile and app/main.py. Explain why `USER 10001` reduces the attack surface. Then read app/conftest.py and write a pytest test that books "slot-yesterday" for "patient-1" with POST /api/appointments and expects status 400.
 
 Add the test to the end of `app/test_main.py`, then check your work:
 
@@ -44,7 +46,7 @@ make check STEP=1
 Save it to Git:
 
 ```bash
-git add app && git commit -m "Test bad quantities" && git push
+git add app && git commit -m "Test that past times are refused" && git push
 ```
 
 ---
@@ -81,7 +83,7 @@ awslocal ecr describe-repositories
 
 **AI Checkpoint 2.** Ask:
 
-> In infra/main.tf, add a dead-letter queue for aws_sqs_queue.orders. Messages should move there after 5 failed reads. Keep encryption on.
+> In infra/main.tf, add a dead-letter queue for aws_sqs_queue.reminders. Messages should move there after 5 failed reads. Keep encryption on.
 
 Run `terraform plan` again. Before you apply, make sure you can explain each change. Nothing should be destroyed.
 
@@ -95,7 +97,7 @@ git add infra && git commit -m "Add dead-letter queue" && git push
 ## Step 3: Build and scan the container
 
 ```bash
-docker build -t order-api:v1.0.0 app
+docker build -t appointment-api:v1.0.0 app
 make scan-image
 ```
 
@@ -104,7 +106,7 @@ The scan fails if the image has serious vulnerabilities that already have a fix.
 Copy the image into the cluster:
 
 ```bash
-kind load docker-image order-api:v1.0.0 --name devops-lab
+kind load docker-image appointment-api:v1.0.0 --name devops-lab
 make check STEP=3
 ```
 
@@ -119,22 +121,22 @@ make gitops
 git add gitops && git commit -m "Connect Argo CD" && git push
 ```
 
-Run `make urls`, open **Argo CD**, sign in and click **order-api**. Wait for **Synced** and **Healthy**, usually within a minute or two.
+Run `make urls`, open **Argo CD**, sign in and click **appointment-api**. Wait for **Synced** and **Healthy**, usually within a minute or two.
 
-Place an order and find it in the queue:
+Open the **Booking website** and book an appointment. Or do it from the terminal, then find the reminder in the queue:
 
 ```bash
-curl -s -X POST localhost:8000/orders -H "Content-Type: application/json" -d '{"item":"gpu-node","quantity":2}'
-awslocal sqs receive-message --queue-url http://localhost:4566/123456789012/cloud-orders-queue
+python3 scripts/patients.py once
+awslocal sqs receive-message --queue-url http://localhost:4566/123456789012/appointment-reminders
 ```
 
-You can also try the API in the browser at the **Order API** address.
+The reminder contains ids and a time, but no patient name. (`patients.py once` cancels its booking again, so the time stays free.)
 
 **Break it on purpose.** Delete the deployment and watch Argo CD bring it back:
 
 ```bash
-kubectl delete deployment order-api -n devops-prod
-kubectl get pods -n devops-prod --watch
+kubectl delete deployment appointment-api -n hospital
+kubectl get pods -n hospital --watch
 ```
 
 Press Ctrl+C when two pods are `Running` and `1/1`.
@@ -184,12 +186,12 @@ git switch main && git pull
 Test the second answer yourself:
 
 ```bash
-kubectl -n devops-prod exec deploy/order-api -- python -c "import socket; socket.create_connection(('1.1.1.1',443),4); print('CONNECTED: data could leak out')"
+kubectl -n hospital exec deploy/appointment-api -- python -c "import socket; socket.create_connection(('1.1.1.1',443),4); print('CONNECTED: patient data could leave')"
 ```
 
 It connects. The policy only controls **incoming** traffic. Ask:
 
-> Add egress rules to k8s/networkpolicy.yaml. Allow only DNS to kube-system on port 53 (UDP and TCP), and TCP port 5000 for the AWS sandbox. Block everything else.
+> Add egress rules to k8s/networkpolicy.yaml. Allow only DNS to kube-system on port 53 (UDP and TCP), the ehr namespace on TCP port 8090, and TCP port 5000 for the AWS sandbox. Block everything else.
 
 Release the change through Git, and wait about a minute for Argo CD:
 
@@ -206,7 +208,7 @@ make check STEP=5
 
 **AI Checkpoint 5.** Ask:
 
-> Write a PrometheusRule named order-api in namespace monitoring with the label release: monitoring. Fire an alert called HighOrderLatency when the 95th percentile of order_processing_seconds_bucket, over 2 minutes, stays above 0.5 seconds for 2 minutes.
+> Write a PrometheusRule named appointment-api in namespace monitoring with the label release: monitoring. Fire an alert called SlowBookings when the 95th percentile of booking_duration_seconds_bucket, over 2 minutes, stays above 0.5 seconds for 2 minutes.
 
 Save it as `k8s/prometheusrule.yaml` and release it:
 
@@ -220,7 +222,7 @@ git add k8s && git commit -m "Add latency alert" && git push
 make traffic
 ```
 
-Run `make urls` and open **Grafana**. The Order API dashboard shows orders per second and latency.
+Run `make urls` and open **Grafana**. The BH dashboard shows bookings per second and waiting time.
 
 ### Cause the incident
 
@@ -230,7 +232,7 @@ Build version 1.1.0:
 make release VERSION=1.1.0
 ```
 
-Now make this release slow. In `k8s/deployment.yaml`, change the `SIMULATED_DELAY_SECONDS` value from `"0"` to `"1"`. Then release it:
+Now make this release slow. In `k8s/deployment.yaml`, change the `INSURANCE_CHECK_SECONDS` value from `"0"` to `"1"`. Then release it:
 
 ```bash
 git add k8s && git commit -m "Release v1.1.0" && git push
@@ -242,11 +244,11 @@ Wait until Argo CD shows **Synced** and **Healthy**, then send traffic for five 
 make traffic SECS=300
 ```
 
-Watch latency climb in Grafana. In **Prometheus → Alerts**, `HighOrderLatency` goes from *Pending* to *Firing*.
+Watch latency climb in Grafana. In **Prometheus → Alerts**, `SlowBookings` goes from *Pending* to *Firing*.
 
 **AI Checkpoint 6.** Ask:
 
-> Orders became slow right after our last release. Here is the output of `git show HEAD`. What is the likely cause, and what is the safest way to recover?
+> Booking became slow right after our last release. Here is the output of `git show HEAD`. What is the likely cause, and what is the safest way to recover?
 
 ### Roll back with Git
 

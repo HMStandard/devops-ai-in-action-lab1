@@ -1,7 +1,7 @@
 # Security rules for this lab. Every skipped rule needs a reason.
 directory: ["."]
 framework: ["terraform", "dockerfile", "kubernetes"]
-skip-path: [".devcontainer", "cluster", "gitops", "solutions", "infra/.terraform"]
+skip-path: [".devcontainer", "cluster", "gitops", "solutions", "ehr", "infra/.terraform"]
 compact: true
 quiet: true
 skip-check:
@@ -12,4 +12,4 @@ skip-check:
   - CKV2_AWS_62  # S3 event notifications: nothing listens to them
   - CKV_K8S_15   # Always pull the image: ours is loaded into the cluster, not pulled
   - CKV_K8S_43   # Image digest: same reason, there is no registry to pull from
-  - CKV_K8S_35   # Secrets as files: the only secret here is the fake sandbox login
+  - CKV_K8S_35   # Secrets as files: the only secrets here are practice logins

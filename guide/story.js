@@ -1,96 +1,85 @@
-/* Draws the town, tells the story and keeps the student's place. */
+/* Draws the hospital, runs the guide and keeps the student's place. */
 const $ = (sel, root = document) => root.querySelector(sel);
 
-// ---------- Characters ----------
+// ---------- The hospital team ----------
+const eyes = `<circle cx="42" cy="46" r="3" fill="#16323a"/><circle cx="58" cy="46" r="3" fill="#16323a"/>`;
+const smile = `<path d="M42 57q8 6 16 0" stroke="#16323a" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
 const FACES = {
-  mayor: `<path d="M12 100q0-34 38-34t38 34z" fill="#7a3f9d"/><path d="M30 73l20 16 20-16-7 27H37z" fill="#ffb84d"/>
-    <circle cx="50" cy="44" r="25" fill="#c98a5e"/><path d="M24 44q-3-32 26-32t26 32q-8-15-26-15T24 44z" fill="#3a2540"/><circle cx="50" cy="10" r="9" fill="#3a2540"/>
-    <circle cx="41" cy="45" r="3" fill="#23264a"/><circle cx="59" cy="45" r="3" fill="#23264a"/><path d="M42 56q8 6 16 0" stroke="#23264a" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
-  pip: `<path d="M50 6v12" stroke="#23264a" stroke-width="4"/><circle cx="50" cy="7" r="5" fill="#e4572e"/>
-    <rect x="26" y="18" width="48" height="58" rx="18" fill="#ffb84d" stroke="#23264a" stroke-width="4"/><rect x="33" y="32" width="34" height="22" rx="10" fill="#23264a"/>
-    <circle cx="43" cy="43" r="4" fill="#fff"/><circle cx="58" cy="43" r="4" fill="#fff"/><path d="M42 64q8 6 16 0" stroke="#23264a" stroke-width="3" fill="none"/><path d="M38 77l-5 16M62 77l5 16" stroke="#23264a" stroke-width="5"/>`,
-  argo: `<rect x="20" y="16" width="60" height="44" rx="10" fill="#e4572e" stroke="#23264a" stroke-width="4"/><circle cx="38" cy="38" r="9" fill="#fff"/><circle cx="62" cy="38" r="9" fill="#fff"/>
-    <circle cx="39" cy="39" r="4" fill="#23264a"/><circle cx="61" cy="39" r="4" fill="#23264a"/><path d="M38 53h24" stroke="#23264a" stroke-width="3"/>
-    <rect x="28" y="62" width="44" height="32" rx="6" fill="#f08a63" stroke="#23264a" stroke-width="4"/><path d="M36 70h12v16H36zM52 70h12v16H52z" fill="#fff7e6" stroke="#23264a" stroke-width="2"/>`,
-  guard: `<path d="M14 100q0-32 36-32t36 32z" fill="#1f7a8c"/><circle cx="50" cy="46" r="23" fill="#e8b48c"/><path d="M24 40q2-28 26-28t26 28z" fill="#8a94b8" stroke="#23264a" stroke-width="3"/>
-    <path d="M50 12V2" stroke="#e4572e" stroke-width="7"/><circle cx="42" cy="48" r="3" fill="#23264a"/><circle cx="58" cy="48" r="3" fill="#23264a"/><path d="M35 58q15-10 30 0-6 9-15 3-9 6-15-3z" fill="#5a3825"/>`,
-  shade: `<path d="M14 98q-4-84 36-86t36 86q-9-12-18 0-9-12-18 0-9-12-18 0-9-12-18 0z" fill="#463a68"/><path d="M30 40l16 7-14 5zM70 40l-16 7 14 5z" fill="#ffb84d"/><path d="M36 64q14 11 28 0" stroke="#ffb84d" stroke-width="3" fill="none"/>`,
-  keeper: `<path d="M12 100q0-32 38-32t38 32z" fill="#e9b949"/><circle cx="50" cy="46" r="24" fill="#8d5a3b"/><path d="M22 40q4-26 28-26t28 26l6 5H16z" fill="#e9b949" stroke="#23264a" stroke-width="3"/>
-    <circle cx="42" cy="47" r="3" fill="#fff"/><circle cx="58" cy="47" r="3" fill="#fff"/><path d="M30 54q20 30 40 0-8 6-20 6t-20-6z" fill="#fff"/>`,
+  desk: `<path d="M12 100q0-34 38-34t38 34z" fill="#0b6e78"/><path d="M38 68l12 14 12-14z" fill="#fff"/><circle cx="50" cy="44" r="24" fill="#c98a5e"/><path d="M23 62q-6-52 27-52t27 52q-5-4-6-24-20 2-34-10-6 12-8 14 0 14-6 20z" fill="#3b2a26"/>${eyes}${smile}<rect x="62" y="80" width="16" height="10" rx="2" fill="#fff"/>`,
+  director: `<path d="M12 100q0-34 38-34t38 34z" fill="#2d4a6b"/><path d="M40 67l10 12 10-12v33H40z" fill="#fff"/><path d="M47 78h6l3 22H44z" fill="#a62f22"/><circle cx="50" cy="44" r="24" fill="#8d5a3b"/><path d="M26 40q0-28 24-28t24 28q-6-12-24-12t-24 12z" fill="#b9bec4"/><g fill="none" stroke="#16323a" stroke-width="2.5"><circle cx="41" cy="46" r="7"/><circle cx="59" cy="46" r="7"/><path d="M48 46h4"/></g>${eyes}<path d="M42 59q8 5 16 0" stroke="#16323a" stroke-width="2.5" fill="none"/>`,
+  security: `<path d="M12 100q0-34 38-34t38 34z" fill="#28343c"/><path d="M62 78l9 3v7q-1 6-9 9-8-3-9-9v-7z" fill="#e39b1c"/><circle cx="50" cy="46" r="23" fill="#e8b48c"/><path d="M24 36q2-22 26-22t26 22z" fill="#28343c"/><path d="M22 36h56v6H22z" fill="#16323a"/><circle cx="50" cy="27" r="5" fill="#e39b1c"/>${eyes}${smile}`,
+  oncall: `<path d="M12 100q0-34 38-34t38 34z" fill="#6a4c93"/><circle cx="50" cy="44" r="24" fill="#f0c6a0"/><path d="M26 42q-2-30 24-30t24 30q-10-6-14-16-14 12-34 16z" fill="#a5552a"/>${eyes}${smile}<path d="M25 46q0-32 25-32t25 32" fill="none" stroke="#16323a" stroke-width="4"/><rect x="20" y="42" width="9" height="16" rx="4" fill="#16323a"/><rect x="71" y="42" width="9" height="16" rx="4" fill="#16323a"/><path d="M24 58q4 12 18 11" fill="none" stroke="#16323a" stroke-width="3"/>`,
+  ai: `<path d="M12 20q0-10 10-10h56q10 0 10 10v42q0 10-10 10H46L28 90V72h-6q-10 0-10-10z" fill="#6a4c93"/><path d="M50 20l6 15 15 6-15 6-6 15-6-15-15-6 15-6z" fill="#fff"/>`,
 };
-const NAMES = { mayor: "The mayor", pip: "Pip", argo: "Argo", guard: "Trivy, the harbour guard", shade: "The Shade", keeper: "The lighthouse keeper" };
+const NAMES = { desk: "Front desk manager", director: "IT director", security: "Security officer", oncall: "On-call engineer", ai: "AI assistant" };
 const face = (who) => `<svg viewBox="0 0 100 100" role="img" aria-label="${NAMES[who]}">${FACES[who]}</svg>`;
 const small = (who, x, y, size) => `<svg x="${x}" y="${y}" width="${size}" height="${size}" viewBox="0 0 100 100">${FACES[who]}</svg>`;
 
-// ---------- The living town ----------
-const shop = (id, x, awning) => `<g id="${id}" class="thing off"><g>
-  <rect x="${x}" y="188" width="84" height="74" fill="#f6d9a8"/><path d="M${x - 8} 190l14-30h72l14 30z" fill="${awning}"/>
-  <path class="detail" d="M${x + 12} 160l-6 30h16l3-30zM${x + 42} 160l-3 30h16l-1-30zM${x + 66} 160l5 30h16l-9-30z" fill="#fff" opacity=".75"/>
-  <rect class="lamp" x="${x + 10}" y="204" width="32" height="26" rx="3" fill="#ffd27a"/><rect x="${x + 52}" y="206" width="22" height="56" rx="3" fill="#7b4a2d"/>
-  <circle class="detail" cx="${x + 70}" cy="236" r="2" fill="#ffd27a"/></g></g>`;
-const stars = [[40, 30], [95, 64], [150, 22], [214, 52], [262, 18], [322, 44], [382, 20], [430, 60], [500, 26], [548, 58], [590, 20], [30, 96], [186, 90], [350, 82], [470, 94]]
-  .map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 3 ? 1.5 : 2.4}"/>`).join("");
+// ---------- The live hospital picture ----------
+const room = (x, y, label, tech) => `<rect x="${x}" y="${y}" width="158" height="104" fill="#f4faf9" stroke="#9dbfc1" stroke-width="2"/><text x="${x + 8}" y="${y + 19}" font-size="15" font-weight="bold" fill="#16323a">${label}</text><text x="${x + 8}" y="${y + 35}" font-size="13" fill="#4c666b">${tech}</text>`;
+const person = (x, y, c) => `<circle cx="${x}" cy="${y}" r="7" fill="#c98a5e"/><path d="M${x - 10} ${y + 26}q0-17 10-17t10 17z" fill="${c}"/>`;
+const desk = (id, x) => `<g id="${id}" class="thing off">${person(x + 38, 218, "#0b6e78")}<rect x="${x + 16}" y="240" width="72" height="22" fill="#b98a5a"/><rect class="screen" x="${x + 58}" y="219" width="27" height="19" rx="2" fill="#0b6e78"/><rect class="detail" x="${x + 69}" y="238" width="5" height="3" fill="#16323a"/>${person(x + 112, 226, "#e39b1c")}</g>`;
+const row = (y, label, tech) => `<rect x="596" y="${y}" width="190" height="52" rx="8" fill="#fff" stroke="#b7c9dd" stroke-width="2"/><text x="650" y="${y + 23}" font-size="15" font-weight="bold" fill="#16323a">${label}</text><text x="650" y="${y + 41}" font-size="13" fill="#4c666b">${tech}</text>`;
 
-$("#town").innerHTML = `<svg viewBox="0 38 800 272" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Cloudhaven, showing the state of your lab">
-  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2148"/><stop offset=".7" stop-color="#4a4a93"/><stop offset="1" stop-color="#d98a6a"/></linearGradient><linearGradient id="glow"><stop offset="0" stop-color="#ffe39a" stop-opacity="0"/><stop offset="1" stop-color="#ffe39a" stop-opacity=".6"/></linearGradient><linearGradient id="glowRed"><stop offset="0" stop-color="#ff4b2b" stop-opacity="0"/><stop offset="1" stop-color="#ff4b2b" stop-opacity=".8"/></linearGradient></defs>
-  <rect width="800" height="310" fill="url(#sky)"/><g fill="#fff3d0">${stars}</g>
-  <circle cx="118" cy="66" r="25" fill="#fff3d0"/><circle cx="108" cy="60" r="22" fill="#262c5a"/>
-  <path d="M0 214q110-76 240-18t250-26 310 40v100H0z" fill="#343c78"/><path d="M0 238q160-42 340-8t290 4v76H0z" fill="#3f6b6a"/>
-  <path d="M600 246h200v64H590z" fill="#1f7a8c"/><g class="sway" stroke="#7fc4cf" stroke-width="3" stroke-linecap="round"><path d="M625 284h26M690 298h34M750 280h24"/></g>
-  <path d="M0 262h612l-18 48H0z" fill="#d9b98a"/><path d="M0 262h612l-3 8H0z" fill="#b8956a"/>
+$("#town").innerHTML = `<svg viewBox="0 0 800 292" preserveAspectRatio="xMidYMax meet" font-family="Segoe UI, system-ui, sans-serif" role="img" aria-label="BH hospital, showing the live state of your lab">
+  <path d="M0 270h800v22H0z" fill="#a9c9a4"/>
+  <rect x="22" y="46" width="506" height="226" fill="#d5e6e6" stroke="#5f8f93" stroke-width="3"/>
+  <rect x="190" y="4" width="170" height="42" rx="4" fill="#0b6e78"/><path d="M212 14h8v8h8v8h-8v8h-8v-8h-8v-8h8z" fill="#fff"/><text x="292" y="33" font-size="22" font-weight="bold" fill="#fff" text-anchor="middle">BH</text>
+  ${room(32, 54, "Monitoring", "Grafana")}${room(196, 54, "Release control", "Argo CD")}${room(360, 54, "Patient records", "EHR system")}
+  ${room(32, 163, "Booking desk 1", "Your app, copy 1")}${room(196, 163, "Booking desk 2", "Your app, copy 2")}${room(360, 163, "Way out", "Outgoing network")}
 
-  <g id="beam" class="hide"><path class="beam" d="M728 92L380 42v84z" fill="url(#glow)"/></g>
-  <g id="light" class="thing off"><path d="M708 246l9-138h26l9 138z" fill="#fff7e6"/><path class="detail" d="M714 164h31l2 24h-35zM710 214h40l2 22h-44z" fill="#e4572e"/><rect id="lens" x="714" y="84" width="32" height="24" rx="3" fill="#ffd27a"/><path d="M708 84l22-19 22 19z" fill="#23264a"/></g>
+  <g id="grafana" class="thing off"><rect x="52" y="96" width="118" height="52" rx="4" fill="#16323a"/><path id="pulse" class="detail" d="M58 124h24l7-16 11 30 8-22 6 8h50" fill="none" stroke="#6fe0b0" stroke-width="3" stroke-linejoin="round"/></g>
+  <g id="argo" class="thing off"><g id="gear"><circle cx="275" cy="122" r="21" fill="none" stroke="#d9623b" stroke-width="8" stroke-dasharray="98 34"/><path d="M296 106l3 18-18-3z" fill="#d9623b"/></g></g>
+  <g id="ehr" class="thing off"><rect x="384" y="96" width="110" height="54" rx="3" fill="#b98a5a"/><g class="detail"><path d="M392 102h16v19h-16zM430 102h12v19h-12zM466 102h20v19h-20zM404 127h20v19h-20zM446 127h14v19h-14z" fill="#0b6e78"/><path d="M411 102h16v19h-16zM446 102h16v19h-16zM392 127h9v19h-9zM428 127h14v19h-14zM464 127h22v19h-22z" fill="#fff"/></g></g>
+  ${desk("desk1", 32)}${desk("desk2", 196)}
+  <g id="queue" class="hide">${person(168, 226, "#a62f22")}${person(332, 226, "#a62f22")}${person(16, 240, "#6a4c93")}</g>
+  <path d="M436 204h46v58h-46z" fill="#fff" stroke="#16323a" stroke-width="3"/>
+  <g id="exitOpen"><path d="M436 204l-24 9v56l24-7z" fill="#b98a5a" stroke="#16323a" stroke-width="2"/><path d="M446 236h52m-13-10l14 10-14 10" fill="none" stroke="#a62f22" stroke-width="5"/><text x="371" y="240" font-size="14" font-weight="bold" fill="#a62f22">Open</text></g>
+  <g id="exitLocked" class="hide"><rect x="438" y="206" width="42" height="54" fill="#0b6e78"/><rect x="449" y="231" width="20" height="16" rx="3" fill="#ffd27a"/><path d="M453 231v-6q0-6 6-6t6 6v6" fill="none" stroke="#ffd27a" stroke-width="3"/><text x="371" y="240" font-size="14" font-weight="bold" fill="#1f6b48">Locked</text></g>
 
-  <g id="s3" class="thing off"><path d="M58 262v-66l52-28 52 28v66z" fill="#b5523b"/><path d="M50 200l60-36 60 36-6 8-54-32-54 32z" fill="#6f2f2a"/><rect x="84" y="214" width="52" height="48" fill="#f6d9a8"/><path class="detail" d="M84 214l52 48M136 214l-52 48" stroke="#6f2f2a" stroke-width="4"/><text x="110" y="200" font-size="14" text-anchor="middle" fill="#fff" font-weight="bold">S3</text></g>
-  <g id="sqs" class="thing off"><rect x="207" y="230" width="8" height="32" fill="#23264a"/><path d="M190 232v-20q0-13 13-13h18q13 0 13 13v20z" fill="#e4572e"/><rect class="detail" x="198" y="212" width="28" height="4" fill="#23264a"/></g>
-  <g id="letter" class="hide"><rect x="198" y="176" width="30" height="20" rx="2" fill="#fff"/><path d="M198 177l15 11 15-11" fill="none" stroke="#23264a" stroke-width="2"/><circle cx="231" cy="176" r="10" fill="#ffb84d"/><text id="letters" x="231" y="180" font-size="12" font-weight="bold" text-anchor="middle" fill="#23264a">0</text></g>
-  ${shop("shop1", 268, "#1f7a8c")}${shop("shop2", 372, "#7a3f9d")}
-  <g id="argo" class="thing off"><svg x="466" y="204" width="60" height="60" viewBox="0 0 100 100">${FACES.argo}</svg></g>
-  <g id="hammer" class="hide"><g class="hammering"><rect x="520" y="206" width="5" height="32" fill="#7b4a2d"/><rect x="511" y="198" width="23" height="12" rx="2" fill="#cfd6ee"/></g></g>
-  <g id="shade" class="thing"><g class="sway">${small("shade", 4, 214, 46)}</g></g>
-  <g id="gate"><path d="M44 262v-44h6v44z" fill="#5a3825"/><g id="gateOpen"><path d="M6 262v-40l-6-2v46z" fill="#8a5a36"/></g><g id="gateShut" class="hide"><rect x="0" y="216" width="46" height="46" fill="#8a5a36"/><path d="M0 230h46M0 248h46M15 216v46M31 216v46" stroke="#5a3825" stroke-width="3"/><circle cx="38" cy="239" r="5" fill="#ffb84d"/></g></g>
-  <g id="ecr" class="thing off"><path d="M560 262h64v10h-64z" fill="#7b4a2d"/><path d="M586 262V176h8v86zM548 176h84v7h-84z" fill="#e9b949"/><path class="detail" d="M556 183v24" stroke="#23264a" stroke-width="2"/></g>
-  <g id="box" class="hide"><rect x="536" y="206" width="40" height="27" rx="2" fill="#2b8fd0" stroke="#17324d" stroke-width="2"/><path d="M546 206v27M556 206v27M566 206v27" stroke="#17324d" stroke-width="1.5"/></g>
-  <g id="lanterns" class="hide" fill="#ffb84d">${[[60, 130], [168, 118], [240, 92], [322, 118], [410, 96], [500, 130], [560, 100], [640, 128], [300, 60], [450, 50]].map(([x, y]) => `<rect x="${x}" y="${y}" width="13" height="17" rx="5"/>`).join("")}</g>
+  <path d="M530 150h52" stroke="#5b7fa8" stroke-width="4" stroke-dasharray="7 6"/>
+  <path d="M590 268q-22 0-22-24V92q0-26 28-26 8-36 48-36 26 0 40 20 16-12 36-6 24 6 24 30 50 0 50 32v138q0 24-24 24z" fill="#dbe7f5" stroke="#5b7fa8" stroke-width="3"/>
+  <text x="678" y="72" font-size="16" font-weight="bold" fill="#2d4a6b" text-anchor="middle">AWS cloud</text>
+  ${row(84, "Documents", "S3 storage")}${row(143, "Reminders", "SQS queue")}${row(202, "App packages", "ECR registry")}
+  <g id="s3" class="thing off"><path d="M606 98h13l4 5h17v23h-34z" fill="#e39b1c"/></g>
+  <g id="sqs" class="thing off"><rect x="606" y="158" width="34" height="24" rx="2" fill="#0b6e78"/><path class="detail" d="M606 160l17 12 17-12" fill="none" stroke="#fff" stroke-width="2.5"/></g>
+  <g id="mail" class="hide"><circle cx="764" cy="169" r="14" fill="#a62f22"/><text id="reminders" x="764" y="174" font-size="13" font-weight="bold" text-anchor="middle" fill="#fff">0</text></g>
+  <g id="ecr" class="thing off"><path d="M606 220l17-7 17 7v18l-17 8-17-8z" fill="#5b7fa8"/><path class="detail" d="M606 220l17 7 17-7M623 227v19" fill="none" stroke="#fff" stroke-width="2"/></g>
 </svg>`;
 
 let before = {};
-function show(id, on, key) {
+function show(id, on) {
   const el = $("#" + id);
   if (el.classList.contains("thing")) el.classList.toggle("off", !on); else el.classList.toggle("hide", !on);
-  if (on && before[key ?? id] === false && el.firstElementChild) {
-    el.classList.remove("pop"); void el.getBoundingClientRect(); el.classList.add("pop");
-  }
-  before[key ?? id] = !!on;
+  if (on && before[id] === false) { el.classList.remove("pop"); void el.getBoundingClientRect(); el.classList.add("pop"); }
+  before[id] = !!on;
 }
 
 function caption(s) {
   if (s.failed) return "The lab could not start. Type “make up” in the terminal to repair it.";
-  if (s.s3 === undefined) return "Looking out of the window…";
-  if (!s.ready) return "The town is waking up. " + (s.progress ? "Now: " + s.progress.replace(/^\[.*?\]\s*/, "") : "This takes a few minutes.");
-  if (s.alert) return "ALARM! Orders are too slow" + (s.p95 ? `: ${s.p95.toFixed(1)} seconds each.` : ".");
-  if (s.connected && s.shops < Math.max(s.wanted, 2)) return `Argo is rebuilding! ${s.shops} of ${s.wanted || 2} shops are open.`;
-  if (s.p95 > 0.5) return `The shop is slow: ${s.p95.toFixed(1)} seconds for an order.`;
-  if (s.shops) return `${s.shops} shops are open. ` + (s.backGateShut ? "The back gate is locked." : "Something is moving near the back gate…");
-  if (s.image) return "A packed box is waiting in the harbour.";
-  if (s.s3) return "The warehouse stands. The shops are still missing.";
-  return "The lighthouse and the robot are awake. The rest of the town is waiting for you.";
+  if (s.s3 === undefined) return "Connecting to your lab…";
+  if (!s.ready) return "The hospital systems are starting. " + (s.progress ? "Now: " + s.progress.replace(/^\[.*?\]\s*/, "") : "This takes a few minutes.");
+  if (s.alert) return "ALERT: booking is too slow" + (s.p95 ? `, ${s.p95.toFixed(1)} seconds each.` : ".") + " Patients are waiting.";
+  if (s.connected && s.desks < Math.max(s.wanted, 2)) return `Argo CD is restoring the booking app: ${s.desks} of ${s.wanted || 2} copies running.`;
+  if (s.p95 > 0.5) return `Booking is slow: ${s.p95.toFixed(1)} seconds each. Patients are waiting.`;
+  if (s.desks) return `Online booking is live. ${s.desks} copies running. Outgoing network: ${s.exitLocked ? "locked" : "open"}.`;
+  if (s.image) return "The booking app is packaged, but not live yet.";
+  if (s.s3) return "The cloud services are ready. The booking app is not live yet.";
+  return "Records, release control and monitoring are running. Online booking does not exist yet.";
 }
 
 function draw(s) {
-  show("s3", s.s3); show("sqs", s.sqs); show("ecr", s.ecr); show("box", s.image);
-  show("letter", s.sqs && s.letters > 0); $("#letters").textContent = s.letters > 99 ? "99" : s.letters;
-  show("shop1", s.shops > 0); show("shop2", s.shops > 1);
-  show("argo", s.argo); show("hammer", s.connected && s.shops < Math.max(s.wanted, 2));
-  show("light", s.grafana); show("beam", s.grafana);
-  show("gateShut", s.backGateShut); show("gateOpen", !s.backGateShut);
-  $("#shade").style.opacity = s.backGateShut ? 0 : 1;
+  show("s3", s.s3); show("sqs", s.sqs); show("ecr", s.ecr); show("ehr", s.ehr); show("argo", s.argo); show("grafana", s.grafana);
+  show("mail", s.sqs && s.reminders > 0); $("#reminders").textContent = s.reminders > 99 ? "99+" : s.reminders;
+  show("desk1", s.desks > 0); show("desk2", s.desks > 1);
+  $("#gear").classList.toggle("turning", !!s.connected && s.desks < Math.max(s.wanted, 2));
+  show("exitLocked", s.exitLocked); show("exitOpen", !s.exitLocked);
   const slow = s.alert || s.p95 > 0.5;
-  $("#lens").setAttribute("fill", slow ? "#ff4b2b" : "#ffd27a");
-  $("#beam path").setAttribute("fill", slow ? "url(#glowRed)" : "url(#glow)");
-  document.querySelectorAll(".lamp").forEach((l) => l.setAttribute("fill", slow ? "#e4572e" : "#ffd27a"));
+  show("queue", slow && s.desks > 0);
+  $("#pulse").style.stroke = slow ? "#ff6b57" : "";
+  document.querySelectorAll(".screen").forEach((x) => x.setAttribute("fill", slow ? "#a62f22" : "#0b6e78"));
   const text = caption(s), box = $("#caption");
+  box.classList.toggle("alarm", !!(slow || s.failed));
   if (box.textContent !== text) box.textContent = text;
 }
 
@@ -98,45 +87,47 @@ let misses = 0;
 async function poll() {
   if (!document.hidden) {
     try { draw(await (await fetch("api/state")).json()); misses = 0; }
-    catch { if (++misses > 2) $("#caption").textContent = "The storybook lost touch with the lab. Reload this page. Still lost? Type “make up” in the terminal."; }
+    catch { if (++misses > 2) $("#caption").textContent = "This page lost contact with the lab. Reload it. Still lost? Type “make up” in the terminal."; }
   }
   setTimeout(poll, 3000);
 }
 
 // ---------- Chapter pictures ----------
-const T = (x, y, text, size = 17, fill = "#23264a") => `<text x="${x}" y="${y}" font-size="${size}" text-anchor="middle" fill="${fill}" font-weight="bold" font-family="Trebuchet MS, sans-serif">${text}</text>`;
-const arrow = (x1, y1, x2, y2, c = "#23264a") => `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${c}" stroke-width="5" marker-end="url(#tip)" fill="none"/>`;
-const mini = (x, y, c = "#1f7a8c") => `<g><rect x="${x}" y="${y}" width="60" height="48" fill="#f6d9a8"/><path d="M${x - 6} ${y + 2}l10-22h52l10 22z" fill="${c}"/><rect x="${x + 8}" y="${y + 12}" width="20" height="16" fill="#ffb84d"/><rect x="${x + 36}" y="${y + 14}" width="15" height="34" fill="#7b4a2d"/></g>`;
-const book = (x, y) => `<g><path d="M${x} ${y}q26-12 52 0 26-12 52 0v66q-26-12-52 0-26-12-52 0z" fill="#fff" stroke="#23264a" stroke-width="3.5"/><path d="M${x + 52} ${y}v66M${x + 12} ${y + 18}h28M${x + 12} ${y + 32}h22M${x + 64} ${y + 18}h28M${x + 64} ${y + 32}h20" stroke="#23264a" stroke-width="3"/></g>`;
+const T = (x, y, text, size = 17, fill = "#16323a") => `<text x="${x}" y="${y}" font-size="${size}" text-anchor="middle" fill="${fill}" font-weight="bold" font-family="Segoe UI, system-ui, sans-serif">${text}</text>`;
+const arrow = (x1, y1, x2, y2, c = "#16323a") => `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${c}" stroke-width="5" marker-end="url(#tip)" fill="none"/>`;
+const site = (x, y, w = 110) => `<g><rect x="${x}" y="${y}" width="${w}" height="76" rx="6" fill="#fff" stroke="#16323a" stroke-width="3"/><path d="M${x} ${y + 6}q0-6 6-6h${w - 12}q6 0 6 6v11H${x}z" fill="#0b6e78"/><path d="M${x + 12} ${y + 31}h${w - 24}M${x + 12} ${y + 43}h${w - 44}" stroke="#9dbfc1" stroke-width="5"/><rect x="${x + 12}" y="${y + 53}" width="42" height="14" rx="3" fill="#0b6e78"/></g>`;
+const files = (x, y) => `<g><rect x="${x}" y="${y}" width="84" height="84" rx="4" fill="#b98a5a"/><path d="M${x + 8} ${y + 10}h30v18H${x + 8}zM${x + 46} ${y + 10}h30v18H${x + 46}zM${x + 8} ${y + 34}h68v18H${x + 8}zM${x + 8} ${y + 58}h30v18H${x + 8}zM${x + 46} ${y + 58}h30v18H${x + 46}z" fill="#fff"/></g>`;
+const page = (x, y, lines) => `<g><rect x="${x}" y="${y}" width="150" height="112" rx="5" fill="#2d4a6b"/><g font-family="Consolas, monospace" font-size="16" fill="#fff">${lines.map((l, i) => `<text x="${x + 14}" y="${y + 32 + i * 28}">${l}</text>`).join("")}</g></g>`;
+const mark = (x, y, ok, text) => `<circle cx="${x}" cy="${y}" r="32" fill="${ok ? "#1f6b48" : "#a62f22"}"/>${T(x, y + 7, text, 20, "#fff")}`;
 const PICTURES = {
-  arrive: ["You type a command, and the town changes", "#cfe3e6", `<rect x="50" y="62" width="180" height="112" rx="12" fill="#151a38"/><text x="68" y="104" font-size="20" fill="#ffe6b8" font-family="Consolas, monospace">$ make wait</text><rect x="68" y="122" width="13" height="20" fill="#ffb84d"/>${T(140, 206, "You type")}${arrow(250, 118, 330, 118)}${mini(365, 100)}${mini(445, 100, "#7a3f9d")}${T(435, 206, "The town changes")}${small("pip", 570, 72, 104)}${T(622, 206, "Pip helps")}`],
-  test: ["A good order passes. A silly order is stopped", "#f3dfe4", `<rect x="40" y="38" width="150" height="58" rx="8" fill="#fff" stroke="#23264a" stroke-width="3"/>${T(115, 74, "2 lanterns", 20)}<rect x="40" y="136" width="150" height="58" rx="8" fill="#fff" stroke="#e4572e" stroke-width="3"/>${T(115, 172, "−3 lanterns", 20, "#b83a16")}${arrow(200, 67, 290, 90)}${arrow(200, 165, 290, 142)}${small("pip", 305, 58, 120)}${T(365, 206, "The test")}${arrow(438, 90, 520, 67)}${arrow(438, 142, 520, 165)}<circle cx="586" cy="66" r="34" fill="#2f7d5b"/>${T(586, 73, "201", 22, "#fff")}<circle cx="586" cy="166" r="34" fill="#c9431c"/>${T(586, 173, "400", 22, "#fff")}${T(666, 73, "Yes!")}${T(666, 173, "No!")}`],
-  blueprint: ["Words on a page become buildings", "#d5def3", `<rect x="40" y="40" width="190" height="140" rx="6" fill="#2b4a9b"/><g stroke="#8fb0ff" stroke-width="1" opacity=".5"><path d="M40 75h190M40 110h190M40 145h190M87 40v140M135 40v140M182 40v140"/></g><g font-family="Consolas, monospace" font-size="17" fill="#fff"><text x="56" y="80">1 warehouse</text><text x="56" y="112">1 letter box</text><text x="56" y="144">1 harbour</text></g>${T(135, 210, "What you want")}${arrow(248, 110, 318, 110)}<path d="M340 150l18-62 22 34 26-52 12 80z" fill="#7a5bd0"/>${T(380, 210, "Terraform")}${arrow(438, 110, 506, 110)}<path d="M530 160v-44l32-20 32 20v44z" fill="#b5523b"/><path d="M618 160v-46q0-10 10-10h12q10 0 10 10v46z" fill="#e4572e"/><path d="M682 160V80h6v80zM662 80h48v6h-48z" fill="#b98616"/>${T(616, 210, "What you get")}`],
-  box: ["One box holds the whole shop, and the guard scans it", "#f6e3b9", `${mini(48, 104)}${T(78, 206, "The shop")}${arrow(130, 122, 190, 122)}<rect x="214" y="58" width="190" height="112" rx="6" fill="#2b8fd0" stroke="#17324d" stroke-width="4"/><g fill="#d7eefc"><rect x="228" y="72" width="162" height="22" rx="4"/><rect x="228" y="102" width="162" height="22" rx="4"/><rect x="228" y="132" width="162" height="22" rx="4"/></g>${T(309, 88, "The program", 14)}${T(309, 118, "Its parts", 14)}${T(309, 148, "Python", 14)}${T(309, 206, "One box")}${arrow(420, 122, 484, 122)}${small("guard", 500, 58, 118)}${T(560, 206, "Trivy scans it")}<circle cx="668" cy="116" r="32" fill="#2f7d5b"/><path d="M653 116l11 12 20-25" stroke="#fff" stroke-width="7" fill="none"/>`],
-  loop: ["Argo reads the book and repairs the town, again and again", "#dcebdc", `${book(48, 76)}${T(100, 206, "The book says 2")}${arrow(172, 92, 262, 92)}${T(216, 76, "reads", 15)}${small("argo", 284, 50, 126)}${T(347, 206, "Argo compares")}${arrow(432, 92, 520, 92)}${T(474, 76, "repairs", 15)}${mini(548, 92)}<g stroke="#23264a" stroke-width="3" stroke-dasharray="6 5" fill="none"><rect x="636" y="92" width="60" height="48"/><path d="M630 94l10-22h52l10 22z"/></g>${T(622, 206, "The town has 1")}<path d="M548 158Q420 192 400 158" stroke="#23264a" stroke-width="4" fill="none" stroke-dasharray="3 8" marker-end="url(#tip)"/>`],
-  gate: ["A guarded front gate, and an open back gate", "#dbd3ea", `${small("guard", 40, 70, 104)}<path d="M160 176V84q0-22 24-22t24 22v92z" fill="#5a3825"/><path d="M172 100h24M172 126h24M172 152h24" stroke="#ffb84d" stroke-width="4"/>${T(124, 208, "Front gate: guarded")}<path d="M216 176h100v-64H216zM468 176h72v-64h-72z" fill="#a79bbd"/>${mini(362, 118)}<path d="M316 176h152" stroke="#23264a" stroke-width="4"/><path d="M540 176V84q0-22 24-22t24 22v92" fill="none" stroke="#5a3825" stroke-width="7"/>${arrow(440, 146, 600, 146, "#c9431c")}${small("shade", 616, 72, 104)}${T(622, 208, "Back gate: wide open", 17, "#b83a16")}`],
-  graph: ["When waiting time crosses the line, the alarm rings", "#fbdfcc", `<path d="M60 34v140h430" stroke="#23264a" stroke-width="4" fill="none"/><path d="M60 104h430" stroke="#c9431c" stroke-width="3" stroke-dasharray="9 7"/>${T(126, 96, "0.5 seconds", 15, "#b83a16")}<path d="M62 160q80-6 130-6t70-60 60-44 70 0" stroke="#1f7a8c" stroke-width="6" fill="none"/><path d="M392 50q34 2 46 60t50 48" stroke="#2f7d5b" stroke-width="6" fill="none"/>${T(190, 200, "New version")}${T(440, 200, "Turn back a page")}<circle cx="392" cy="50" r="9" fill="#23264a"/>${small("keeper", 548, 48, 130)}${T(614, 206, "“Too slow!”")}`],
+  arrive: ["A patient uses the booking website, which talks to the patient records system", "#e8f3f3", `<g transform="translate(-144 -128) scale(2.8)">${person(80, 76, "#e39b1c")}</g>${T(80, 200, "Patient")}${arrow(110, 112, 180, 112)}${site(202, 74)}${T(257, 200, "Booking website")}${T(257, 60, "You look after this", 15, "#0b6e78")}${arrow(326, 112, 400, 112)}${files(424, 70)}${T(466, 200, "Patient records")}${arrow(522, 112, 590, 112)}<rect x="612" y="88" width="70" height="48" rx="4" fill="#0b6e78"/><path d="M612 92l35 24 35-24" fill="none" stroke="#fff" stroke-width="4"/>${T(647, 200, "Reminder")}`],
+  test: ["A booking for tomorrow is accepted. A booking for yesterday is refused", "#f7ede4", `<rect x="40" y="34" width="170" height="60" rx="8" fill="#fff" stroke="#16323a" stroke-width="3"/>${T(125, 71, "Tomorrow, 10:00", 18)}<rect x="40" y="130" width="170" height="60" rx="8" fill="#fff" stroke="#a62f22" stroke-width="3"/>${T(125, 167, "Yesterday, 10:00", 18, "#a62f22")}${arrow(222, 64, 296, 90)}${arrow(222, 160, 296, 134)}${site(318, 74)}${T(373, 200, "Your test tries both")}${arrow(442, 90, 520, 64)}${arrow(442, 134, 520, 160)}${mark(574, 62, true, "201")}${mark(574, 160, false, "400")}${T(660, 69, "Booked")}${T(660, 167, "Refused")}`],
+  blueprint: ["A text file describes the cloud services, and Terraform creates them", "#dbe7f5", `${page(48, 44, ["documents", "reminders", "app packages"])}${T(123, 200, "What you want")}${arrow(212, 100, 300, 100)}<path d="M326 140V70l32 18v70zM364 92l32 18v36l-32-18zM402 70l32-18v36l-32 18z" fill="#6a4c93"/>${T(380, 200, "Terraform")}${arrow(452, 100, 532, 100)}<path d="M560 52h18l5 7h25v32h-48z" fill="#e39b1c"/><rect x="636" y="56" width="50" height="35" rx="3" fill="#0b6e78"/><path d="M636 59l25 18 25-18" fill="none" stroke="#fff" stroke-width="3"/><path d="M598 118l26-10 26 10v28l-26 12-26-12z" fill="#5b7fa8"/>${T(624, 200, "What you get")}`],
+  box: ["The app and everything it needs go into one package, which is then scanned", "#f7ede4", `${site(36, 74)}${T(91, 200, "Your app")}${arrow(158, 112, 214, 112)}<rect x="236" y="52" width="180" height="120" rx="6" fill="#5b7fa8" stroke="#2d4a6b" stroke-width="4"/><g fill="#eaf2fb"><rect x="250" y="66" width="152" height="26" rx="4"/><rect x="250" y="99" width="152" height="26" rx="4"/><rect x="250" y="132" width="152" height="26" rx="4"/></g>${T(326, 84, "Your program", 15)}${T(326, 117, "Its libraries", 15)}${T(326, 150, "Python", 15)}${T(326, 200, "One package")}${arrow(430, 112, 490, 112)}<circle cx="548" cy="106" r="34" fill="none" stroke="#16323a" stroke-width="8"/><path d="M573 131l26 28" stroke="#16323a" stroke-width="11" stroke-linecap="round"/>${T(556, 200, "Security scan")}${mark(668, 110, true, "OK")}`],
+  loop: ["Git says two copies. Argo CD compares and starts the missing one", "#e8f3f3", `${page(44, 48, ["booking app", "copies: 2", "version: 1.0"])}${T(119, 200, "The plan, in Git")}${arrow(206, 104, 280, 104)}${T(242, 86, "reads", 15)}<circle cx="344" cy="104" r="36" fill="none" stroke="#d9623b" stroke-width="12" stroke-dasharray="170 56"/><path d="M382 74l4 32-31-6z" fill="#d9623b"/>${T(344, 200, "Argo CD compares")}${arrow(408, 104, 482, 104)}${T(444, 86, "repairs", 15)}${site(502, 66, 96)}<rect x="616" y="66" width="96" height="76" rx="6" fill="none" stroke="#16323a" stroke-width="3" stroke-dasharray="7 6"/>${T(664, 111, "missing", 15)}${T(607, 200, "The real system")}`],
+  gate: ["Changes coming in are checked. Data going out is not", "#f7e4e0", `${small("security", 30, 56, 96)}<path d="M150 168V72h14v96z" fill="#1f6b48"/>${T(100, 200, "Changes in: checked", 17, "#1f6b48")}${arrow(174, 116, 238, 116)}<rect x="258" y="52" width="224" height="120" fill="#fff" stroke="#5f8f93" stroke-width="4"/>${site(274, 80, 84)}${files(384, 72)}${T(370, 200, "BH")}${arrow(492, 116, 610, 116, "#a62f22")}<path d="M632 120q0-28 26-28 8-18 28-12 18 4 16 22 16 4 12 20-2 12-18 12h-50q-14 0-14-14z" fill="#8b98a3"/>${T(640, 200, "Data out: open", 17, "#a62f22")}${T(668, 64, "Internet", 15)}`],
+  graph: ["Waiting time rises after a release, crosses the limit, and falls after a rollback", "#e8f3f3", `<path d="M60 30v142h440" stroke="#16323a" stroke-width="4" fill="none"/><path d="M60 104h440" stroke="#a62f22" stroke-width="3" stroke-dasharray="9 7"/>${T(142, 96, "Limit: 0.5 seconds", 15, "#a62f22")}<path d="M62 158q80-6 130-6t70-60 60-44 70 0" stroke="#a62f22" stroke-width="6" fill="none"/><path d="M392 48q34 2 46 60t54 46" stroke="#1f6b48" stroke-width="6" fill="none"/>${T(214, 200, "New release")}${T(436, 200, "Roll back")}<circle cx="392" cy="48" r="9" fill="#16323a"/>${small("oncall", 556, 44, 124)}${T(618, 200, "The alert calls you")}`],
 };
 const picture = (key) => {
   const [label, bg, body] = PICTURES[key];
-  return `<div class="picture"><svg viewBox="0 0 740 226" role="img" aria-label="${label}"><defs><marker id="tip" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0l10 5-10 5z" fill="#23264a"/></marker></defs><rect width="740" height="226" fill="${bg}"/>${body}</svg></div>`;
+  return `<div class="picture"><svg viewBox="0 0 740 220" role="img" aria-label="${label}"><defs><marker id="tip" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0l10 5-10 5z" fill="context-stroke"/></marker></defs><rect width="740" height="220" fill="${bg}"/>${body}</svg></div>`;
 };
 
-// ---------- The student's place in the story ----------
-const KEY = "cloudhaven-lab1";
+// ---------- The student's place in the guide ----------
+const KEY = "bh-lab1";
 let me = { chapter: 0, step: {}, done: {}, guess: {}, name: "" };
 try { me = { ...me, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch { /* start fresh */ }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(me)); } catch { /* private window */ } };
 let links = {};
 // Inside a VS Code panel, links and printing are blocked
-const FRAMED = window.self === window.top ? "" : `<p class="win">Please open this storybook in its own browser tab. Links do not work in here. Click the <b>Ports</b> tab at the bottom of the window, then the <b>globe</b> next to “Storybook”.</p>`;
-const WHERE = { terminal: "In the terminal", editor: "In the editor", browser: "In your browser", ai: "Ask Pip (AI chat)" };
-const LINK_TEXT = { shop: "Open the shop", argo: "Open Argo CD", grafana: "Open Grafana", prometheus: "Open the alarm page" };
+const FRAMED = window.self === window.top ? "" : `<p class="win">Please open this guide in its own browser tab. Links do not work in here. Click the <b>Ports</b> tab at the bottom of the window, then the <b>globe</b> next to “Lab guide”.</p>`;
+const WHERE = { terminal: "In the terminal", editor: "In the editor", browser: "In your browser", ai: "Ask your AI assistant" };
+const LINK_TEXT = { website: "Open the booking website", ehr: "Open the patient records system", argo: "Open Argo CD", grafana: "Open Grafana", prometheus: "Open the alerts page" };
 const escape = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
 
 function drawPath() {
   $("#path").innerHTML = CHAPTERS.map((c, i) => `<button data-go="${i}" class="${me.done[i] ? "done" : ""}" ${me.chapter === i ? 'aria-current="page"' : ""}>${i}. ${c.short}</button>`).join("")
-    + `<button data-go="${CHAPTERS.length}" ${me.chapter === CHAPTERS.length ? 'aria-current="page"' : ""}>Festival</button>`;
+    + `<button data-go="${CHAPTERS.length}" ${me.chapter === CHAPTERS.length ? 'aria-current="page"' : ""}>Finish</button>`;
   $("#path [aria-current]")?.scrollIntoView({ block: "nearest", inline: "center" });
 }
 
@@ -152,8 +143,8 @@ function actionHtml(c, n) {
 
 function endHtml(i) {
   const c = CHAPTERS[i];
-  if (!c.check) return `<div class="win">The town is awake, and so are you.</div><div class="row"><button class="go" data-go="${i + 1}">Turn the page</button></div>`;
-  return `<h2>Ask the town if it worked</h2><p>This looks at your real lab, not at what you clicked.</p>
+  if (!c.check) return `<div class="win">You are set up and ready to work.</div><div class="row"><button class="go" data-go="${i + 1}">Next chapter</button></div>`;
+  return `<h2>Check your work</h2><p>This looks at your real lab, not at what you clicked.</p>
     <div class="row"><button class="go" data-check="${c.check}">Check my work</button><button class="quiet" data-go="${i + 1}">Skip to the next chapter</button></div><div id="results" aria-live="polite"></div>`;
 }
 
@@ -166,17 +157,16 @@ function drawGuess() {
   const c = CHAPTERS[me.chapter], g = c.guess, picked = me.guess[me.chapter];
   if (!g) return;
   const done = picked !== undefined;
-  $("#guess").innerHTML = `<h2>Take a guess</h2><p>${g.q}</p>${g.a.map((a, k) => `<button data-guess="${k}" ${done ? "disabled" : ""} class="${done && k === g.right ? "right" : done && k === picked ? "wrong" : ""}">${a}</button>`).join("")}
-    ${done ? `<div class="why"><b>${picked === g.right ? "Yes!" : "Good try."}</b> ${g.why}</div>` : ""}`;
+  $("#guess").innerHTML = `<h2>What do you think?</h2><p>${g.q}</p>${g.a.map((a, k) => `<button data-guess="${k}" ${done ? "disabled" : ""} class="${done && k === g.right ? "right" : done && k === picked ? "wrong" : ""}">${a}</button>`).join("")}
+    ${done ? `<div class="why"><b>${picked === g.right ? "Yes!" : "Not quite."}</b> ${g.why}</div>` : ""}`;
 }
 
 function drawPage(focus) {
   drawPath();
   const i = me.chapter, page = $("#page");
-  show("lanterns", i === CHAPTERS.length);
   if (i === CHAPTERS.length) return drawFestival(focus);
   const c = CHAPTERS[i];
-  page.innerHTML = `${FRAMED}<h1>${c.title}</h1><div class="says">${face(c.who)}<div class="bubble">${c.says}</div></div><div class="tale">${c.tale}</div>${picture(c.picture)}
+  page.innerHTML = `${FRAMED}<h1>${c.title}</h1><div class="says">${face(c.who)}<div class="bubble"><b class="role">${NAMES[c.who]}</b>${c.says}</div></div><div class="tale">${c.tale}</div>${picture(c.picture)}
     <p class="means"><b>In real life:</b> ${c.means}</p><div id="guess" class="guess"></div><h2>Your turn</h2><div id="actions"></div>`;
   drawGuess(); drawActions();
   if (focus) { page.focus({ preventScroll: true }); scrollTo(0, 0); }
@@ -187,7 +177,7 @@ function drawFestival(focus) {
   $("#page").innerHTML = `<h1>${EPILOGUE.title}</h1><div class="tale">${EPILOGUE.tale}</div>` + (missing.length
     ? `<p class="win">Almost there. Pass the check in chapter ${missing.join(", ")} to receive your certificate.</p><div class="row"><button class="go" data-go="${missing[0]}">Go to chapter ${missing[0]}</button></div>`
     : `<h2>Your certificate</h2><label>Your name<input id="name" maxlength="60" autocomplete="name"></label>
-      <div class="cert"><p>TrainingRite · DevOps + AI in Action · Lab 1</p><div class="name" id="certName"></div><p>kept Cloudhaven running through festival night, and can now:</p><p>${EPILOGUE.learned.join("<br>")}</p><p id="certDate"></p></div>
+      <div class="cert"><p>TrainingRite · DevOps + AI in Action · Lab 1</p><div class="name" id="certName"></div><p>took the BH appointment system from code to live service, and can now:</p><p>${EPILOGUE.learned.join("<br>")}</p><p id="certDate"></p></div>
       <div class="row"><button class="go" data-print>Print or save as PDF</button></div>`);
   if (!missing.length) {
     const input = $("#name"), name = () => { $("#certName").textContent = me.name || "Your name"; };
@@ -199,10 +189,10 @@ function drawFestival(focus) {
 
 async function check(button) {
   const i = me.chapter, box = $("#results");
-  button.disabled = true; button.textContent = "Looking around the town…"; box.textContent = "";
+  button.disabled = true; button.textContent = "Checking the real system…"; box.textContent = "";
   let r;
-  try { r = await (await fetch("api/check/" + button.dataset.check, { method: "POST", headers: { "X-Storybook": "1" } })).json(); }
-  catch { r = { error: "The storybook could not reach the lab. Type “make up” in the terminal, then try again." }; }
+  try { r = await (await fetch("api/check/" + button.dataset.check, { method: "POST", headers: { "X-Lab-Guide": "1" } })).json(); }
+  catch { r = { error: "This page could not reach the lab. Type “make up” in the terminal, then try again." }; }
   if (me.chapter !== i || !box.isConnected) return;
   button.disabled = false; button.textContent = "Check again";
   if (r.error) { box.textContent = r.error; return; }
@@ -215,8 +205,8 @@ async function check(button) {
   box.append(list);
   if (r.passed) {
     me.done[i] = true; save(); drawPath();
-    box.insertAdjacentHTML("beforeend", `<div class="win">It worked, and the town proves it.</div><div class="row"><button class="go" data-go="${i + 1}">Turn the page</button></div>`);
-  } else box.insertAdjacentHTML("beforeend", `<p>Not yet, and that is normal. Fix the ✗ lines, or copy one to Pip and ask for help.</p>`);
+    box.insertAdjacentHTML("beforeend", `<div class="win">Confirmed: it works in the real system.</div><div class="row"><button class="go" data-go="${i + 1}">Next chapter</button></div>`);
+  } else box.insertAdjacentHTML("beforeend", `<p>Not yet, and that is normal. Fix the ✗ lines, or copy one to your AI assistant and ask for help.</p>`);
 }
 
 async function copy(button) {

@@ -2,7 +2,7 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: order-api
+  name: appointment-api
   namespace: argocd
 spec:
   project: default
@@ -12,7 +12,7 @@ spec:
     path: k8s
   destination:
     server: https://kubernetes.default.svc
-    namespace: devops-prod
+    namespace: hospital
   syncPolicy:
     automated:
       prune: true

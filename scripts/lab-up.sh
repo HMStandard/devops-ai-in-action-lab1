@@ -12,10 +12,10 @@ trap 'touch /dev/shm/lab-failed; echo; echo "LAB SETUP FAILED. Run: make up"; ec
 
 step() { echo; echo "=== [$(date +%T)] $*"; }
 
-# The storybook comes first, so students can watch the town being built.
+# The guide comes first, so students can watch the hospital systems start.
 # 9>&- : it must not hold the lock after this script ends
 if ! curl -fs localhost:7000/api/links >/dev/null 2>&1; then
-  setsid nohup python3 guide/server.py >/tmp/storybook.log 2>&1 9>&- </dev/null &
+  setsid nohup python3 guide/server.py >/tmp/guide.log 2>&1 9>&- </dev/null &
 fi
 
 step "1/5 Docker"
@@ -47,19 +47,30 @@ for _ in $(seq 60); do curl -fs localhost:4566/moto-api/ >/dev/null && break; sl
 # The sandbox keeps its data in memory. If Terraform had created resources
 # before a restart, create them again.
 if [ -s infra/terraform.tfstate ] && grep -q aws_sqs_queue infra/terraform.tfstate \
-   && ! awslocal sqs get-queue-url --queue-name cloud-orders-queue >/dev/null 2>&1; then
+   && ! awslocal sqs get-queue-url --queue-name appointment-reminders >/dev/null 2>&1; then
   echo "Restoring your Terraform resources..."
   { terraform -chdir=infra init -input=false && terraform -chdir=infra apply -auto-approve -input=false; } >/dev/null \
     || echo "Could not restore them. Fix the error above in infra/, then run: cd infra && terraform apply"
 fi
 
-step "4/5 Argo CD and monitoring (the slow part, first time only)"
+step "4/5 Patient records, Argo CD and monitoring (the slow part, first time only)"
 kubectl create namespace argocd --dry-run=client -o yaml | kubectl apply -f - >/dev/null
 kubectl apply -f k8s/namespace.yaml >/dev/null
-kubectl -n devops-prod create secret generic aws-credentials --dry-run=client -o yaml \
+kubectl create namespace ehr --dry-run=client -o yaml | kubectl apply -f - >/dev/null
+kubectl -n ehr create secret generic ehr-login --dry-run=client -o yaml \
+  --from-literal=EHR_TOKEN=practice-token | kubectl apply -f - >/dev/null
+kubectl -n hospital create secret generic appointment-api-logins --dry-run=client -o yaml \
+  --from-literal=EHR_TOKEN=practice-token \
   --from-literal=AWS_ACCESS_KEY_ID=test --from-literal=AWS_SECRET_ACCESS_KEY=test \
   --from-literal=AWS_DEFAULT_REGION=us-east-1 | kubectl apply -f - >/dev/null
 
+install_ehr() {
+  if ! docker exec devops-lab-control-plane crictl images 2>/dev/null | grep -q 'ehr-api *lab'; then
+    docker build -q -t ehr-api:lab ehr >/dev/null
+    kind load docker-image ehr-api:lab --name devops-lab >/dev/null 2>&1
+  fi
+  kubectl apply -f cluster/ehr.yaml >/dev/null
+}
 install_argocd() {
   [ "$(kubectl get ns argocd -o jsonpath='{.metadata.labels.lab}')" = installed ] && return 0
   for try in 1 2 3; do
@@ -84,14 +95,17 @@ install_monitoring() {
   fi
   kubectl apply -f cluster/monitoring/dashboard.yaml >/dev/null
 }
+install_ehr & e=$!
 install_argocd & a=$!
 install_monitoring & m=$!
 failed=0
+wait "$e" || failed=1
 wait "$a" || failed=1
 wait "$m" || failed=1   # wait for both, so a retry never overlaps
 [ "$failed" = 0 ]
 
 step "5/5 Waiting for everything to be ready"
+kubectl -n ehr rollout status deploy/ehr-api --timeout=5m
 kubectl -n argocd rollout status deploy/argocd-server deploy/argocd-repo-server --timeout=10m
 kubectl -n argocd rollout status statefulset/argocd-application-controller --timeout=10m
 kubectl -n monitoring rollout status deploy/monitoring-grafana deploy/monitoring-kube-prometheus-operator --timeout=10m
@@ -105,4 +119,4 @@ fi
 
 touch /dev/shm/lab-ready
 echo
-echo "=== LAB READY after ${SECONDS}s. Carry on in the storybook (Ports tab, 7000)."
+echo "=== LAB READY after ${SECONDS}s. Carry on in the lab guide (Ports tab, 7000)."

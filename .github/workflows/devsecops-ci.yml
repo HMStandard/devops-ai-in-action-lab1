@@ -35,5 +35,5 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: sudo bash scripts/install-tools.sh trivy
-      - run: docker build -t order-api:ci app
-      - run: bash scripts/scan-image.sh order-api:ci
+      - run: docker build -t appointment-api:ci app
+      - run: bash scripts/scan-image.sh appointment-api:ci

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Shows setup progress until the lab is ready.
-echo "Waiting for the lab. The first start takes several minutes..."
+echo "Waiting for the lab. The first start takes 5 to 6 minutes..."
 last=""
 for _ in $(seq 1200); do
   [ -f /dev/shm/lab-ready ] && { echo "The lab is ready."; exit 0; }

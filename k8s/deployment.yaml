@@ -1,19 +1,19 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: order-api
-  namespace: devops-prod
+  name: appointment-api
+  namespace: hospital
   labels:
-    app: order-api
+    app: appointment-api
 spec:
   replicas: 2
   selector:
     matchLabels:
-      app: order-api
+      app: appointment-api
   template:
     metadata:
       labels:
-        app: order-api
+        app: appointment-api
     spec:
       automountServiceAccountToken: false
       securityContext:
@@ -22,8 +22,8 @@ spec:
         seccompProfile:
           type: RuntimeDefault
       containers:
-        - name: order-api
-          image: order-api:v1.0.0
+        - name: appointment-api
+          image: appointment-api:v1.0.0
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -31,16 +31,19 @@ spec:
           env:
             - name: APP_VERSION
               value: "1.0.0"
-            - name: SIMULATED_DELAY_SECONDS
+            - name: INSURANCE_CHECK_SECONDS
               value: "0"
             - name: AWS_ENDPOINT_URL
               value: http://aws-sandbox:5000
-            - name: SQS_QUEUE_URL
-              value: http://aws-sandbox:5000/123456789012/cloud-orders-queue
+            - name: REMINDER_QUEUE_URL
+              value: http://aws-sandbox:5000/123456789012/appointment-reminders
+            - name: EHR_URL
+              value: http://ehr-api.ehr.svc.cluster.local:8090
           envFrom:
-            # Created in the cluster by scripts/lab-up.sh, never stored in Git
+            # Logins for AWS and the patient records system. Created in the
+            # cluster by scripts/lab-up.sh, never stored in Git.
             - secretRef:
-                name: aws-credentials
+                name: appointment-api-logins
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true

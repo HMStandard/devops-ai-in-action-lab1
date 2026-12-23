@@ -14,13 +14,13 @@ check: ## Check your work: make check STEP=1
 scan-code: ## Scan Terraform, Dockerfile and Kubernetes files
 	@bash scripts/scan-code.sh
 scan-image: ## Scan the container image: make scan-image TAG=v1.0.0
-	@bash scripts/scan-image.sh order-api:$(or $(TAG),v1.0.0)
+	@bash scripts/scan-image.sh appointment-api:$(or $(TAG),v1.0.0)
 gitops: ## Connect Argo CD to your repository
 	@bash scripts/gitops.sh
 release: ## Build a new version: make release VERSION=1.1.0
 	@bash scripts/release.sh $(VERSION)
-traffic: ## Send orders: make traffic SECS=60
-	@bash scripts/traffic.sh $(or $(SECS),60)
+traffic: ## Send patients: make traffic SECS=60
+	@python3 scripts/patients.py traffic $(or $(SECS),60)
 reset: ## Delete the cluster and sandbox, then rebuild them
 	-@kind delete cluster --name devops-lab
 	-@docker rm -f aws-sandbox
