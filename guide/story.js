@@ -67,6 +67,7 @@ function show(id, on, key) {
 
 function caption(s) {
   if (s.failed) return "The lab could not start. Type “make up” in the terminal to repair it.";
+  if (s.s3 === undefined) return "Looking out of the window…";
   if (!s.ready) return "The town is waking up. " + (s.progress ? "Now: " + s.progress.replace(/^\[.*?\]\s*/, "") : "This takes a few minutes.");
   if (s.alert) return "ALARM! Orders are too slow" + (s.p95 ? `: ${s.p95.toFixed(1)} seconds each.` : ".");
   if (s.connected && s.shops < Math.max(s.wanted, 2)) return `Argo is rebuilding! ${s.shops} of ${s.wanted || 2} shops are open.`;
@@ -93,10 +94,11 @@ function draw(s) {
   if (box.textContent !== text) box.textContent = text;
 }
 
+let misses = 0;
 async function poll() {
   if (!document.hidden) {
-    try { draw(await (await fetch("api/state")).json()); }
-    catch { $("#caption").textContent = "The storybook lost touch with the lab. Reload this page. Still lost? Type “make up” in the terminal."; }
+    try { draw(await (await fetch("api/state")).json()); misses = 0; }
+    catch { if (++misses > 2) $("#caption").textContent = "The storybook lost touch with the lab. Reload this page. Still lost? Type “make up” in the terminal."; }
   }
   setTimeout(poll, 3000);
 }

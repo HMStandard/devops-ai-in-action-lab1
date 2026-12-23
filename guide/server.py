@@ -30,7 +30,7 @@ P95 = "histogram_quantile(0.95, sum(rate(order_processing_seconds_bucket[2m])) b
 pool = ThreadPoolExecutor(8)
 check_lock = threading.Lock()
 state_lock = threading.Lock()
-cache = {"at": 0.0, "state": {}}
+cache = {"at": 0.0, "town": {}}
 
 
 def kubectl(*args):
@@ -75,6 +75,17 @@ def image_built():
     return out.returncode == 0
 
 
+def setup_progress():
+    log = Path("/tmp/lab-up.log")
+    text = log.read_text(errors="replace") if log.exists() else ""
+    steps = [line for line in text.splitlines() if line.startswith("===")]
+    return {
+        "ready": Path("/dev/shm/lab-ready").exists(),
+        "failed": Path("/dev/shm/lab-failed").exists(),
+        "progress": steps[-1].strip("= ") if steps else "",
+    }
+
+
 def collect():
     queue = "http://localhost:4566/123456789012/cloud-orders-queue"
     jobs = {
@@ -104,12 +115,7 @@ def collect():
 
     deploy, app, policy = raw["deploy"], raw["app"] or {}, raw["policy"] or {}
     status = app.get("status", {})
-    log = Path("/tmp/lab-up.log")
-    steps = [line for line in log.read_text(errors="replace").splitlines() if line.startswith("===")] if log.exists() else []
     return {
-        "ready": Path("/dev/shm/lab-ready").exists(),
-        "failed": Path("/dev/shm/lab-failed").exists(),
-        "progress": steps[-1].strip("= ") if steps else "",
         "s3": bool(raw["s3"]), "sqs": raw["queue"] is not None, "letters": raw["queue"] or 0,
         "ecr": bool(raw["ecr"]), "image": bool(raw["image"]),
         "argo": bool(raw["argo"]), "connected": bool(app),
@@ -123,12 +129,19 @@ def collect():
     }
 
 
+def refresh():
+    try:
+        cache["town"] = collect()
+        cache["at"] = time.time()
+    finally:
+        state_lock.release()
+
+
 def get_state():
-    with state_lock:  # many open tabs still cause only one round of questions
-        if time.time() - cache["at"] > 2:
-            cache["state"] = collect()
-            cache["at"] = time.time()
-        return cache["state"]
+    """Answer at once with the last known town, and look again in the background."""
+    if time.time() - cache["at"] > 2 and state_lock.acquire(blocking=False):
+        threading.Thread(target=refresh, daemon=True).start()
+    return {**cache["town"], **setup_progress()}
 
 
 def links():
@@ -166,7 +179,10 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
-        self.wfile.write(data)
+        try:
+            self.wfile.write(data)
+        except (BrokenPipeError, ConnectionResetError):
+            pass  # the student closed or reloaded the page
 
     def do_GET(self):
         path = urllib.parse.urlparse(self.path).path
