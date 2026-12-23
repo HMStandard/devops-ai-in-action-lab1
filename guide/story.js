@@ -130,7 +130,7 @@ const escape = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", "
 
 function drawPath() {
   $("#path").innerHTML = CHAPTERS.map((c, i) => `<button data-go="${i}" class="${me.done[i] ? "done" : ""}" ${me.chapter === i ? 'aria-current="page"' : ""}>${i}. ${c.short}</button>`).join("")
-    + `<button data-go="${CHAPTERS.length}" ${me.chapter === CHAPTERS.length ? 'aria-current="page"' : ""}>Finish</button>`;
+    + `<button data-go="${CHAPTERS.length}" ${me.chapter === CHAPTERS.length ? 'aria-current="page"' : ""}>Finish</button><a href="map.html">System map</a>`;
   $("#path [aria-current]")?.scrollIntoView({ block: "nearest", inline: "center" });
 }
 

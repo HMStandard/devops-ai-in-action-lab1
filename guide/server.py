@@ -21,6 +21,8 @@ FILES = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/story.css": ("story.css", "text/css; charset=utf-8"),
     "/story.js": ("story.js", "text/javascript; charset=utf-8"),
+    "/map.html": ("map.html", "text/html; charset=utf-8"),
+    "/map.js": ("map.js", "text/javascript; charset=utf-8"),
     "/chapters.js": ("chapters.js", "text/javascript; charset=utf-8"),
 }
 PORTS = {"website": (8000, "/"), "ehr": (8090, "/docs"), "argo": (8080, "/applications/argocd/appointment-api"),

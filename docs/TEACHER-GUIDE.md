@@ -12,6 +12,8 @@
 | Documents, Reminders, App packages | S3, SQS and ECR, built by Terraform | `infra/`, running on [Moto](https://github.com/getmoto/moto), a free AWS simulator |
 | Checks on GitHub | GitHub Actions: tests, Checkov, Trivy | `.github/workflows/` |
 
+The full picture is in the [system map](ARCHITECTURE.md). Students can open the same map from the end of the chapter bar. If you change `guide/map.js`, update that page too.
+
 A booking travels like this: website → booking app → patient records system (`GET /Slot`, `POST /Appointment`) → reminder in the SQS queue. The practice EHR covers only `Patient`, `Slot` and `Appointment`, keeps bookings in memory, and is not a certified FHIR server: for example, a real system usually cancels by changing the appointment’s status, and reports errors as an `OperationOutcome`. Cancelling also leaves the reminder in the queue. The booking website has no login, so anyone who opens it sees every invented patient. A real one needs a login and access rules. Students do not change it, just as they could not change a vendor's system at work.
 
 The lab guide (`guide/`) reads the real state of the lab every few seconds. **Check my work** runs `scripts/check.sh`, which tests results, not clicks. You can run the same check in a student's terminal: `make check STEP=4`.

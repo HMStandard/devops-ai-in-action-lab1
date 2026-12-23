@@ -76,4 +76,6 @@ You should see the BH hospital. The guide leads you from here, one step at a tim
 | You are stuck in a chapter | Look in the `solutions` folder, or ask your AI assistant |
 | You want to start again | Type `make reset`, then start from chapter 2. If Git says “nothing to commit”, that is fine: your code is already saved. In `k8s/deployment.yaml`, the image must end with `v1.0.0` |
 
+How does it all fit together? See the [system map](docs/ARCHITECTURE.md): what connects to what, and why each part is there.
+
 Prefer short steps without the guide? See the [quick reference](docs/QUICK-REFERENCE.md). Teachers: see the [teacher guide](docs/TEACHER-GUIDE.md).

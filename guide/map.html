@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>System map: what connects to what at BH</title>
+<link rel="stylesheet" href="story.css">
+</head>
+<body>
+<main class="wide">
+  <p><a class="open" href="./">← Back to the guide</a></p>
+  <h1>System map</h1>
+  <p class="tale">This is everything in your lab and how it connects. You do not need to remember it. Come back whenever you ask yourself, “What is this part for?”</p>
+  <h2>What connects to what</h2>
+  <div id="legend"></div>
+  <div id="diagram" tabindex="0" role="group" aria-label="Diagram, scrolls sideways on small screens"></div>
+  <p class="note">An arrow points from the part that starts the conversation to the part that answers. Everything here runs in your Codespace, except the web browser, GitHub and GitHub Actions.</p>
+  <ol id="connections"></ol>
+  <h2>Why each part is here</h2>
+  <div id="resources"></div>
+  <p><a class="open" href="./">← Back to the guide</a></p>
+</main>
+<script src="map.js"></script>
+<script>
+const put = (id, html) => { document.getElementById(id).innerHTML = html; };
+put("legend", LEGEND.map(([k, t]) => `<span><i style="border-top: 5px ${k === "watch" ? "dashed" : "solid"} ${COLORS[k]}"></i>${t}</span>`).join(""));
+put("diagram", architecture());
+put("connections", CONNECTIONS.map(([k, t, d]) => `<li style="--c:${COLORS[k]}"><b>${t}</b><br>${d}</li>`).join(""));
+put("resources", RESOURCES.map(([title, rows]) => `<h3>${title}</h3><table><thead><tr><th scope="col">Part</th><th scope="col">Why it is here</th><th scope="col">Without it</th><th scope="col">Chapter</th></tr></thead><tbody>${rows.map(([n, what, why, bad, ch]) => `<tr><th scope="row">${n}<small>${what}</small></th><td data-label="Why it is here">${why}</td><td data-label="Without it">${bad}</td><td data-label="Chapter">${ch}</td></tr>`).join("")}</tbody></table>`).join(""));
+</script>
+</body>
+</html>

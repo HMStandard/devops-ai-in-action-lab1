@@ -12,7 +12,8 @@ const CHAPTERS = [
       <ul><li><b>The booking website.</b> Patients choose a doctor and a time. This is the app <b>you</b> look after.</li>
       <li><b>The patient records system</b>, called an <b>EHR</b> (electronic health record). It holds the patients and the doctors’ free times.</li>
       <li><b>Reminders.</b> Every booking puts a reminder in a queue, ready to be sent.</li></ul>
-      <p>The picture above shows <b>your real lab</b>. Dashed outlines do not exist yet. When you build something, it appears.</p>`,
+      <p>The picture above shows <b>your real lab</b>. Dashed outlines do not exist yet. When you build something, it appears.</p>
+      <p>Want to see how all the parts connect, and why each one is there? Open the <a href="map.html">system map</a>. You can also find it at the end of the chapter bar, at any time.</p>`,
     means: "Real hospitals use EHR systems such as Oracle Health (Cerner) or Epic. They share data in a standard format called FHIR. Our practice EHR uses the same style, but it is not connected to any vendor or hospital.",
     picture: "arrive",
     actions: [
