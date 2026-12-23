@@ -21,6 +21,7 @@ button, a { font: inherit; }
 @keyframes pop { from { transform: scale(.2); } to { transform: none; } }
 .turning { animation: turn 1.4s linear infinite; transform-box: fill-box; transform-origin: 50% 50%; }
 @keyframes turn { to { transform: rotate(360deg); } }
+.sr { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
 #caption.alarm { background: var(--alert); }
 
 /* The chapters */

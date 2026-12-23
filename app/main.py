@@ -102,9 +102,9 @@ def health():
 
 
 @app.get("/api/patients")
-def patients(name: str = ""):
+def patients():
     return [{"id": p["id"], "name": f"{p['name'][0]['given'][0]} {p['name'][0]['family']}", "born": p["birthDate"]}
-            for p in resources(ehr("GET", "/Patient", params={"name": name}))]
+            for p in resources(ehr("GET", "/Patient"))]
 
 
 @app.get("/api/slots")

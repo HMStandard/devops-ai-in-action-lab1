@@ -59,6 +59,8 @@ def slot(slot_id: str):
         start = datetime.strptime(stamp, "%Y%m%d%H").replace(tzinfo=timezone.utc)
     except ValueError:
         return None
+    if stamp != f"{start:%Y%m%d%H}":  # one slot, one id
+        return None
     if clinic not in DOCTORS or start.hour not in HOURS or start.weekday() > 4:
         return None
     busy = any(a["status"] == "booked" and a["slot"][0]["reference"] == f"Slot/{slot_id}"

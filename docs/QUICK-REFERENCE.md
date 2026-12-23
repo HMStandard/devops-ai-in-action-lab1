@@ -191,7 +191,7 @@ kubectl -n hospital exec deploy/appointment-api -- python -c "import socket; soc
 
 It connects. The policy only controls **incoming** traffic. Ask:
 
-> Add egress rules to k8s/networkpolicy.yaml. Allow only DNS to kube-system on port 53 (UDP and TCP), the ehr namespace on TCP port 8090, and TCP port 5000 for the AWS sandbox. Block everything else.
+> Add egress rules to the existing policy in k8s/networkpolicy.yaml. Keep its name. Allow only DNS to kube-system on port 53 (UDP and TCP), the ehr namespace on TCP port 8090, and TCP port 5000 for the AWS sandbox. Block everything else.
 
 Release the change through Git, and wait about a minute for Argo CD:
 
@@ -256,7 +256,7 @@ Watch latency climb in Grafana. In **Prometheus → Alerts**, `SlowBookings` goe
 git revert --no-edit HEAD && git push
 ```
 
-Argo CD returns the service to the last good version. Send traffic again to confirm that latency has dropped, then:
+`HEAD` must be your release commit. Argo CD returns the service to the last good version. When the booking website shows version 1.0.0 again, run `make traffic SECS=180` to confirm that latency has dropped, then:
 
 ```bash
 make check STEP=6
