@@ -1,15 +1,17 @@
-# Cloudhaven: a DevOps story
+# BH: your first week in hospital IT
 
-![The town of Cloudhaven at night: two lantern shops, a warehouse, a harbour, a lighthouse and a small robot](docs/images/town.svg)
+![The BH hospital in the lab guide: monitoring, release control, patient records, two booking desks and the AWS cloud services](docs/images/hospital.svg)
 
-**It is midnight. Tomorrow is the Lantern Festival. The town has no shops yet, and you are its new engineer.**
+**Patients at BH still book by phone, and many give up while they wait. You have just joined the IT team, and online booking must go live this week.**
 
-This is Lab 1 of **DevOps + AI in Action** by **TrainingRite**. You learn by saving a town. The town in the story is your real lab: when you build something, it appears in the picture. When you break something, you see that too.
+This is Lab 1 of **DevOps + AI in Action** by **TrainingRite**. You take a real appointment booking app from code to live service, protect it, and rescue it when a release goes wrong. The hospital picture in the guide shows your real lab: when you build something, it appears. When something breaks, you see that too.
 
 - **Nothing to install.** Everything runs in your browser.
 - **No experience needed.** You take one small step at a time.
 - **No AWS account and no bank card.** The lab has its own practice version of AWS.
 - **Time:** about 3 to 4 hours. You can stop and continue on another day.
+
+> BH is not a real hospital, and every patient is invented. The patient records system in this lab is a practice system in the style of the FHIR standard. It is not connected to Oracle Health (Cerner), Epic or any other vendor. Never put real patient data in this lab.
 
 ---
 
@@ -34,18 +36,18 @@ You are now on the page of *your* copy. Check that your own name is at the top. 
 - Click the **Codespaces** tab
 - Click **Create codespace on main**
 
-A new browser tab opens, and a computer is built for you. This takes several minutes the first time. You can make a cup of tea.
+A new browser tab opens, and a computer is built for you. **The first time takes about 10 minutes** (about 4 to build the computer and 6 to start the hospital systems). Time for a cup of tea!
 
-**4. Open the storybook.**
+**4. Open the lab guide.**
 - Click the **Ports** tab at the bottom of the window
-- Find **Storybook (start here)**
+- Find **Lab guide (start here)**
 - Move your mouse over its address and click the small **globe** (Open in Browser)
 
 It may already have opened by itself in a new browser tab. That is fine too.
 
-You should see a town at night. The story takes over from here. Enjoy it!
+You should see the BH hospital. The guide leads you from here, one step at a time.
 
-> **Tip:** put the storybook in its own window, next to the lab. Then you can watch the town while you type.
+> **Tip:** put the guide in its own window, next to the lab. Then you can watch the hospital while you type.
 
 ---
 
@@ -53,7 +55,7 @@ You should see a town at night. The story takes over from here. Enjoy it!
 
 **To stop:** go to [github.com/codespaces](https://github.com/codespaces), click the **three dots** next to your lab, then **Stop codespace**. If you forget, it stops by itself after about 30 minutes without activity.
 
-**To continue:** go to the same page and click your lab. Type `make wait` in the terminal and wait until it says `The lab is ready`. Then open the storybook from the **Ports** tab again. Your work is still there.
+**To continue:** go to the same page and click your lab. Type `make wait` in the terminal and wait until it says `The lab is ready`. Then open the lab guide from the **Ports** tab again. Your work is still there.
 
 **When you finish the course:** use the same three dots to **delete** the codespace, so it stops using your free storage. Your code stays safe on GitHub.
 
@@ -65,11 +67,13 @@ You should see a town at night. The story takes over from here. Enjoy it!
 |---|---|
 | A page does not open, or something looks broken | Type `make up` in the terminal. It repairs the lab and does not delete your work |
 | `make: *** No rule to make target` | You are in the wrong folder. Type `cd ..` and try again |
-| The town picture does not change, or “lost touch” | Wait 10 seconds, then reload the storybook page |
+| The hospital picture does not change, or “lost contact” | Wait 10 seconds, then reload the guide |
 | Argo CD shows the old version | Check that you typed `git push`, then wait one minute |
-| The shops do not open (`ImagePullBackOff`) | Do “Carry the box into town” in chapter 3 again |
+| The booking desks stay dark (`ImagePullBackOff` or `ErrImageNeverPull`) | Do “Copy it into the hospital’s system” in chapter 3 again |
+| The website says the patient records system is not answering | Type `make up`. If you are in chapter 5, compare your rule with `solutions/step5_networkpolicy.yaml` |
+| Your bookings are gone after a break | That is normal. The practice records system forgets bookings when it restarts |
 | Terraform is lost after a break | Type `make up`, which rebuilds it for you. If it cannot, type `cd infra`, then `terraform apply`, then `cd ..` |
-| You are stuck in a chapter | Look in the `solutions` folder, or ask Pip |
+| You are stuck in a chapter | Look in the `solutions` folder, or ask your AI assistant |
 | You want to start again | Type `make reset`, then start from chapter 2 |
 
-Prefer plain steps without the story? See the [quick reference](docs/QUICK-REFERENCE.md). Teachers: see the [teacher guide](docs/TEACHER-GUIDE.md).
+Prefer short steps without the guide? See the [quick reference](docs/QUICK-REFERENCE.md). Teachers: see the [teacher guide](docs/TEACHER-GUIDE.md).

@@ -1,16 +1,16 @@
 apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
 metadata:
-  name: order-api
+  name: appointment-api
   namespace: monitoring
   labels:
     release: monitoring
 spec:
   namespaceSelector:
-    matchNames: ["devops-prod"]
+    matchNames: ["hospital"]
   selector:
     matchLabels:
-      app: order-api
+      app: appointment-api
   endpoints:
     - port: http
       path: /metrics/

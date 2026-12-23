@@ -2,19 +2,19 @@
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
-  name: order-api
+  name: appointment-api
   namespace: monitoring
   labels:
     release: monitoring
 spec:
   groups:
-    - name: order-api
+    - name: appointment-api
       rules:
-        - alert: HighOrderLatency
-          expr: histogram_quantile(0.95, sum(rate(order_processing_seconds_bucket[2m])) by (le)) > 0.5
+        - alert: SlowBookings
+          expr: histogram_quantile(0.95, sum(rate(booking_duration_seconds_bucket[2m])) by (le)) > 0.5
           for: 2m
           labels:
             severity: warning
           annotations:
-            summary: Orders are slow
-            description: 95% of orders should finish within 0.5s. The current value is {{ $value | humanizeDuration }}.
+            summary: Booking an appointment is slow
+            description: 95% of bookings should finish within 0.5s. The current value is {{ $value | humanizeDuration }}.

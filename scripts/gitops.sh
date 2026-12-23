@@ -20,4 +20,4 @@ if ! GIT_TERMINAL_PROMPT=0 git -c credential.helper= ls-remote "$url" >/dev/null
 fi
 sed -i -E "s#^( *repoURL: ).*#\1$url#" gitops/argocd-app.yaml
 kubectl apply -f gitops/argocd-app.yaml
-echo "Argo CD now deploys the k8s/ folder of $url (branch main)."
+echo "Argo CD now deploys the k8s/ folder of $url (branch $(sed -n "s/ *targetRevision: //p" gitops/argocd-app.yaml))."

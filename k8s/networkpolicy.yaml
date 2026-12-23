@@ -1,12 +1,12 @@
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: order-api
-  namespace: devops-prod
+  name: appointment-api
+  namespace: hospital
 spec:
   podSelector:
     matchLabels:
-      app: order-api
+      app: appointment-api
   policyTypes: ["Ingress"]
   ingress:
     - ports:

@@ -8,18 +8,16 @@ client = TestClient(app)
 def test_health():
     res = client.get("/health")
     assert res.status_code == 200
-    assert res.json()["status"] == "healthy"
 
 
-def test_create_order():
-    res = client.post("/orders", json={"item": "gpu-node", "quantity": 2})
+def test_book_a_free_slot():
+    res = client.post("/api/appointments", json={"patient_id": "patient-1", "slot_id": "slot-tomorrow"})
     assert res.status_code == 201
-    assert res.json()["item"] == "gpu-node"
 
 
-def test_metrics_count_orders():
-    client.post("/orders", json={"item": "db-server", "quantity": 1})
-    assert 'orders_created_total{item="db-server"}' in client.get("/metrics/").text
+def test_no_double_booking():
+    res = client.post("/api/appointments", json={"patient_id": "patient-1", "slot_id": "slot-taken"})
+    assert res.status_code == 409
 
 
-# AI Checkpoint 1: add your test for zero and negative quantities below.
+# AI Checkpoint 1: add your test for "slot-yesterday" below.

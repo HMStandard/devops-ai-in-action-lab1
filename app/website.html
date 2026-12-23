@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book an appointment | BH</title>
+<style>
+  :root { --ink: #16323a; --brand: #0b6e78; --pale: #e8f3f3; --line: #c3d8d9; --alert: #a62f22; }
+  * { box-sizing: border-box; } body { margin: 0; font: 17px/1.5 "Segoe UI", system-ui, sans-serif; color: var(--ink); background: #fff; }
+  header { background: var(--brand); color: #fff; padding: 18px 24px; } header b { font-size: 21px; } header span { display: block; opacity: .9; font-size: 15px; }
+  main { max-width: 980px; margin: 0 auto; padding: 24px; display: grid; gap: 32px; grid-template-columns: 3fr 2fr; } @media (max-width: 760px) { main { grid-template-columns: 1fr; } }
+  h1 { font-size: 28px; margin: 0 0 16px; } h2 { font-size: 21px; margin: 0 0 12px; } label { font-weight: 600; display: block; margin: 16px 0 6px; }
+  select { font: inherit; width: 100%; padding: 10px; border: 2px solid var(--line); border-radius: 8px; background: #fff; color: inherit; }
+  #slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; max-height: 270px; overflow: auto; padding: 3px; }
+  button { font: inherit; cursor: pointer; border-radius: 8px; } #slots button { padding: 8px; border: 2px solid var(--line); background: #fff; color: inherit; } #slots button:hover { border-color: var(--brand); }
+  #slots [aria-pressed=true] { background: var(--brand); color: #fff; border-color: var(--brand); } .go { margin-top: 20px; padding: 12px 26px; border: 0; background: var(--brand); color: #fff; font-weight: 600; } .go:disabled { background: #6f8b8f; cursor: not-allowed; }
+  :focus-visible { outline: 3px solid #e39b1c; outline-offset: 2px; } #message { min-height: 28px; margin-top: 14px; font-weight: 600; } #message.bad { color: var(--alert); }
+  aside { background: var(--pale); padding: 20px; border-radius: 12px; align-self: start; } li { padding: 10px 0; border-top: 1px solid var(--line); } ul { list-style: none; padding: 0; margin: 0; max-height: 420px; overflow: auto; } li button { border: 0; background: none; color: var(--alert); text-decoration: underline; padding: 0; }
+  footer { text-align: center; padding: 20px; font-size: 15px; color: #4c666b; }
+</style>
+</head>
+<body>
+<header><b>BH Hospital Appointments</b><span>Practice website. All patients are invented.</span></header>
+<main>
+  <section><h1>Book an appointment</h1>
+    <label for="patient">Patient</label><select id="patient"></select>
+    <label for="department">Department</label><select id="department"></select>
+    <label id="timesLabel">Free times (UTC)</label><div id="slots" role="group" aria-labelledby="timesLabel"></div>
+    <button class="go" id="book" disabled>Book this time</button><div id="message" role="status"></div></section>
+  <aside><h2>Booked appointments</h2><ul id="booked"></ul></aside>
+</main>
+<footer>Version <span id="version"></span></footer>
+<script>
+const $ = (id) => document.getElementById(id); let slots = [], names = {}, chosen = null;
+const when = (iso) => new Date(iso).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
+async function api(path, options) { const res = await fetch(path, options); if (!res.ok) throw new Error((await res.json().catch(() => ({}))).detail || "Something went wrong. Please try again."); return res.status === 204 ? null : res.json(); }
+function say(text, bad) { $("message").textContent = text; $("message").className = bad ? "bad" : ""; }
+function el(tag, text) { const e = document.createElement(tag); e.textContent = text; return e; }
+function drawSlots() {
+  const mine = slots.filter((s) => s.department === $("department").value);
+  $("slots").replaceChildren(...mine.map((s) => { const b = el("button", when(s.start)); b.setAttribute("aria-pressed", s.id === chosen); b.onclick = () => { chosen = s.id; drawSlots(); }; return b; }));
+  if (!mine.length) $("slots").textContent = "No free times.";
+  $("book").disabled = !mine.some((s) => s.id === chosen);
+}
+async function load() {
+  const [free, booked] = await Promise.all([api("api/slots"), api("api/appointments")]); slots = free;
+  const keep = $("department").value, all = [...new Set(slots.map((s) => s.department))].sort();
+  $("department").replaceChildren(...all.map((d) => el("option", d))); if (all.includes(keep)) $("department").value = keep; drawSlots();
+  $("booked").replaceChildren(...booked.sort((a, b) => a.start.localeCompare(b.start)).map((a) => { const li = el("li", `${names[a.patient_id] || a.patient_id}: ${a.description}, ${when(a.start)} `); const x = el("button", "Cancel"); x.onclick = () => api("api/appointments/" + a.id, { method: "DELETE" }).then(load).catch((e) => say(e.message, true)); li.append(x); return li; }));
+  if (!booked.length) $("booked").append(el("li", "Nothing booked yet."));
+}
+$("department").onchange = () => { chosen = null; drawSlots(); };
+$("book").onclick = async () => {
+  $("book").disabled = true; say("Booking…"); const start = performance.now();
+  try { const a = await api("api/appointments", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ patient_id: $("patient").value, slot_id: chosen }) });
+    say(`Booked: ${a.description}, ${when(a.start)}. This took ${((performance.now() - start) / 1000).toFixed(1)} seconds.`); chosen = null; } catch (e) { say(e.message, true); }
+  load().catch((e) => say(e.message, true));
+};
+(async () => { try { $("version").textContent = (await api("health")).version; const people = await api("api/patients"); names = Object.fromEntries(people.map((p) => [p.id, p.name])); $("patient").replaceChildren(...people.map((p) => { const o = el("option", `${p.name}, born ${p.born}`); o.value = p.id; return o; })); await load(); } catch (e) { say(e.message, true); } })();
+</script>
+</body>
+</html>

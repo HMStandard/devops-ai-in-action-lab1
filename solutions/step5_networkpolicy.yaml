@@ -2,12 +2,12 @@
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: order-api
-  namespace: devops-prod
+  name: appointment-api
+  namespace: hospital
 spec:
   podSelector:
     matchLabels:
-      app: order-api
+      app: appointment-api
   policyTypes: ["Ingress", "Egress"]
   ingress:
     - ports:
@@ -22,6 +22,13 @@ spec:
       ports:
         - { protocol: UDP, port: 53 }
         - { protocol: TCP, port: 53 }
+    # The patient records system
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ehr
+      ports:
+        - { protocol: TCP, port: 8090 }
     # The AWS sandbox
     - ports:
         - { protocol: TCP, port: 5000 }
