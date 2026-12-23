@@ -74,6 +74,6 @@ You should see the BH hospital. The guide leads you from here, one step at a tim
 | Your bookings are gone after a break | That is normal. The practice records system forgets bookings when it restarts |
 | Terraform is lost after a break | Type `make up`, which rebuilds it for you. If it cannot, type `cd infra`, then `terraform apply`, then `cd ..` |
 | You are stuck in a chapter | Look in the `solutions` folder, or ask your AI assistant |
-| You want to start again | Type `make reset`, then start from chapter 2 |
+| You want to start again | Type `make reset`, then start from chapter 2. If Git says “nothing to commit”, that is fine: your code is already saved. In `k8s/deployment.yaml`, the image must end with `v1.0.0` |
 
 Prefer short steps without the guide? See the [quick reference](docs/QUICK-REFERENCE.md). Teachers: see the [teacher guide](docs/TEACHER-GUIDE.md).

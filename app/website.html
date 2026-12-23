@@ -37,7 +37,7 @@ function say(text, bad) { $("message").textContent = text; $("message").classNam
 function el(tag, text) { const e = document.createElement(tag); e.textContent = text; return e; }
 function drawSlots() {
   const mine = slots.filter((s) => s.department === $("department").value);
-  $("slots").replaceChildren(...mine.map((s) => { const b = el("button", when(s.start)); b.setAttribute("aria-pressed", s.id === chosen); b.onclick = () => { chosen = s.id; drawSlots(); }; return b; }));
+  $("slots").replaceChildren(...mine.map((s) => { const b = el("button", when(s.start)); b.setAttribute("aria-pressed", s.id === chosen); b.onclick = () => { chosen = s.id; drawSlots(); $("slots").querySelector("[aria-pressed=true]").focus(); }; return b; }));
   if (!mine.length) $("slots").textContent = "No free times.";
   $("book").disabled = !mine.some((s) => s.id === chosen);
 }
@@ -45,7 +45,7 @@ async function load() {
   const [free, booked] = await Promise.all([api("api/slots"), api("api/appointments")]); slots = free;
   const keep = $("department").value, all = [...new Set(slots.map((s) => s.department))].sort();
   $("department").replaceChildren(...all.map((d) => el("option", d))); if (all.includes(keep)) $("department").value = keep; drawSlots();
-  $("booked").replaceChildren(...booked.sort((a, b) => a.start.localeCompare(b.start)).map((a) => { const li = el("li", `${names[a.patient_id] || a.patient_id}: ${a.description}, ${when(a.start)} `); const x = el("button", "Cancel"); x.onclick = () => api("api/appointments/" + a.id, { method: "DELETE" }).then(load).catch((e) => say(e.message, true)); li.append(x); return li; }));
+  $("booked").replaceChildren(...booked.sort((a, b) => a.start.localeCompare(b.start)).map((a) => { const li = el("li", `${names[a.patient_id] || a.patient_id}: ${a.description}, ${when(a.start)} `); const x = el("button", "Cancel"); x.setAttribute("aria-label", "Cancel " + li.textContent); x.onclick = () => api("api/appointments/" + a.id, { method: "DELETE" }).then(load).catch((e) => say(e.message, true)); li.append(x); return li; }));
   if (!booked.length) $("booked").append(el("li", "Nothing booked yet."));
 }
 $("department").onchange = () => { chosen = null; drawSlots(); };

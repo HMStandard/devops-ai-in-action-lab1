@@ -40,8 +40,8 @@ case "${1:-}" in
    t "S3 bucket blocks public access" "run terraform apply in infra/" \
      sh_ 'awslocal s3api get-public-access-block --bucket "$(terraform -chdir=infra output -raw s3_bucket_name)" | jq -e ".PublicAccessBlockConfiguration.BlockPublicPolicy"'
    t "SQS queue exists" "run terraform apply in infra/" awslocal sqs get-queue-url --queue-name appointment-reminders
-   t "Reminders that keep failing go to a dead-letter queue" "add the dead-letter queue in infra/main.tf and run terraform apply" \
-     sh_ "awslocal sqs get-queue-attributes --queue-url http://localhost:4566/123456789012/appointment-reminders --attribute-names RedrivePolicy | grep -q deadLetterTargetArn"
+   t "After 5 failed reads, reminders go to a dead-letter queue" "add the dead-letter queue (maxReceiveCount = 5) in infra/main.tf and run terraform apply" \
+     sh_ "awslocal sqs get-queue-attributes --queue-url http://localhost:4566/123456789012/appointment-reminders --attribute-names RedrivePolicy | jq -e '.Attributes.RedrivePolicy | fromjson | (.maxReceiveCount | tonumber) == 5'"
    t "ECR repository exists" "run terraform apply in infra/" awslocal ecr describe-repositories --repository-names appointment-api ;;
 3) t "Image appointment-api:v1.0.0 is built" "run: docker build -t appointment-api:v1.0.0 app" docker image inspect appointment-api:v1.0.0
    t "Image does not run as root" "check the USER line in app/Dockerfile" \
@@ -71,6 +71,8 @@ case "${1:-}" in
      sh_ "curl -fs localhost:9090/api/v1/rules | jq -e '[.data.groups[].rules[].name] | index(\"SlowBookings\")'"
    t "You released the slow version" "set INSURANCE_CHECK_SECONDS to \"1\", commit and push" \
      sh_ "git log -S'value: \"1\"' --oneline -- k8s/deployment.yaml | grep -q ."
+   t "The alert noticed the slow bookings" "release the slow version again, run: make traffic SECS=300, and watch the alert. Still nothing? Compare your rule with solutions/step6_prometheusrule.yaml" \
+     prom 'max_over_time(ALERTS{alertname="SlowBookings"}[1d])'
    t "The slow release was rolled back" "set INSURANCE_CHECK_SECONDS back to \"0\" with git revert, push, wait for Argo CD" \
      sh_ "kubectl -n hospital get deploy appointment-api -o json | jq -e '.spec.template.spec.containers[0].env[] | select(.name==\"INSURANCE_CHECK_SECONDS\").value == \"0\"'"
    t "Argo CD: Synced and Healthy" "open Argo CD and read the status" app '.status.sync.status == "Synced" and .status.health.status == "Healthy"' ;;

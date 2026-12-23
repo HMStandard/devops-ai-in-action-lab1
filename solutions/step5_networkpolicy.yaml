@@ -29,6 +29,7 @@ spec:
               kubernetes.io/metadata.name: ehr
       ports:
         - { protocol: TCP, port: 8090 }
-    # The AWS sandbox
+    # The AWS sandbox. It runs outside the cluster, so this rule cannot name it
+    # and allows port 5000 to any address. A real system would also limit the address.
     - ports:
         - { protocol: TCP, port: 5000 }

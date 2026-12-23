@@ -81,6 +81,9 @@ function draw(s) {
   const text = caption(s), box = $("#caption");
   box.classList.toggle("alarm", !!(slow || s.failed));
   if (box.textContent !== text) box.textContent = text;
+  // Screen readers hear a change of situation, not every new number
+  const news = text.replace(/,? ?[\d.]+ seconds each/, "");
+  if ($("#announce").textContent !== news) $("#announce").textContent = news;
 }
 
 let misses = 0;
@@ -223,12 +226,12 @@ async function copy(button) {
 document.addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b) return;
   const d = b.dataset, i = me.chapter;
-  const move = (n) => { me.step[i] = n; if (i === 0 && n >= CHAPTERS[0].actions.length) me.done[0] = true; save(); drawActions(); drawPath(); ($("#action") || $("#actions .row"))?.scrollIntoView({ block: "nearest", behavior: "smooth" }); };
+  const move = (n) => { me.step[i] = n; if (i === 0 && n >= CHAPTERS[0].actions.length) me.done[0] = true; save(); drawActions(); drawPath(); ($("#action") || $("#actions .row"))?.scrollIntoView({ block: "nearest", behavior: "smooth" }); const h = $("#actions h3") || $("#actions .row button"); if (h) { h.tabIndex = h.matches("h3") ? -1 : 0; h.focus({ preventScroll: true }); } };
   if ("go" in d) { me.chapter = +d.go; save(); drawPage(true); }
   else if ("next" in d) move((me.step[i] || 0) + 1);
   else if ("back" in d) move((me.step[i] || 0) - 1);
   else if ("step" in d) move(+d.step);
-  else if ("guess" in d) { me.guess[i] = +d.guess; save(); drawGuess(); }
+  else if ("guess" in d) { me.guess[i] = +d.guess; save(); drawGuess(); const why = $("#guess .why"); why.tabIndex = -1; why.focus({ preventScroll: true }); }
   else if ("copy" in d) copy(b);
   else if ("check" in d) check(b);
   else if ("print" in d) print();
