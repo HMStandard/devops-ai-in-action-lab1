@@ -82,7 +82,7 @@ function draw(s) {
   box.classList.toggle("alarm", !!(slow || s.failed));
   if (box.textContent !== text) box.textContent = text;
   // Screen readers hear a change of situation, not every new number
-  const news = text.replace(/,? ?[\d.]+ seconds each/, "");
+  const news = text.replace(/[:,]? ?[\d.]+ seconds each/, "");
   if ($("#announce").textContent !== news) $("#announce").textContent = news;
 }
 
